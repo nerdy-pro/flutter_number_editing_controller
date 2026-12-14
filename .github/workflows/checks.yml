@@ -2,27 +2,32 @@ name: Checks
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   checks:
+    name: Flutter ${{ matrix.sdk }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ['3.19.0', stable]
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Configure flutter
-        uses: subosito/flutter-action@v2
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
         with:
           channel: stable
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Run tests
-        run: flutter test --coverage
-
-      - name: Analyze project source
-        run: flutter analyze
+          flutter-version: ${{ matrix.sdk != 'stable' && matrix.sdk || '' }}
+      - run: flutter pub get
+      - run: flutter pub get --directory example
+      - run: dart analyze --fatal-infos
+      - name: VM tests
+        run: flutter test ${{ matrix.sdk == 'stable' && '--coverage' || '' }}
+      - name: Chrome tests
+        run: flutter test --platform chrome

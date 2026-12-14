@@ -1,3 +1,11 @@
+## 2.1.1
+
+* Keep the caret before currency suffixes when typing or focusing a field.
+* Keep minimum fraction padding separate from typed digits during insertion and deletion.
+* Carry rounding into the whole number before grouping decimal and currency amounts.
+* Preserve the underlying amount when focus, selection or the composing range changes.
+* Verify Flutter 3.19.0 and Dart 3.3.0 compatibility and document the 2.1.0 subclass migration.
+
 ## 2.1.0
 
 ### Subclass migration
