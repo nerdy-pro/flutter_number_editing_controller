@@ -109,6 +109,7 @@ mixin _NumberEditingMixin on TextEditingController
   set _format(ParsedNumberFormat value);
 
   num? _number;
+  String _padding = '';
 
   String? _locale;
   String? _groupSeparator;
@@ -158,6 +159,7 @@ mixin _NumberEditingMixin on TextEditingController
 
   @override
   set number(num? number) {
+    _padding = '';
     final effectiveNumber =
         (number != null && !_allowNegative && number < 0) ? -number : number;
     _number = effectiveNumber;
@@ -172,8 +174,31 @@ mixin _NumberEditingMixin on TextEditingController
 
   @override
   set value(TextEditingValue newValue) {
+    // The displayed value may be rounded. Selection and composing changes
+    // must not replace the original amount with its displayed approximation.
+    if (newValue.text == text) {
+      super.value = _format.constrainCaret(newValue);
+      return;
+    }
+
+    // Strip only generated padding that survived an edit before it. Moving
+    // into the padding makes those digits part of the user's input.
+    final remaining = (text.length - selection.end).clamp(0, _padding.length);
+    if (remaining > 0 &&
+        newValue.selection.isValid &&
+        newValue.selection.end <= newValue.text.length - remaining &&
+        newValue.text.endsWith(text.substring(text.length - remaining))) {
+      newValue = newValue.replaced(
+        TextRange(
+          start: newValue.text.length - remaining,
+          end: newValue.text.length,
+        ),
+        '',
+      );
+    }
     final result = _format.formatValue(newValue);
     _number = result.number;
+    _padding = result.padding;
     super.value = result.value;
   }
 

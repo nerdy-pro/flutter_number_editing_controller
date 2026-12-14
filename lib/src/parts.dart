@@ -225,12 +225,6 @@ class DecimalPart extends NumberFormatPart {
     if (i > 1) {
       number = num.parse('0.${v.text.substring(position + 1, position + i)}');
     }
-    if (i == 0 && minLength != 0) {
-      final suffix = '$decimalSeparator${'0' * minLength}';
-      v = v.replaced(TextRange.collapsed(position + i), suffix);
-      i += suffix.length;
-    }
-
     return PartFormatResult(v, i, number);
   }
 
