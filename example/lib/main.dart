@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:number_editing_controller_example/material.dart';
 import 'package:number_editing_controller_example/variants/currency_input.dart';
 import 'package:number_editing_controller_example/variants/decimal_input.dart';
 import 'package:number_editing_controller_example/variants/external_symbol_input.dart';
