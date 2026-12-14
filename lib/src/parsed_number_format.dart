@@ -23,8 +23,11 @@ class FormatResult {
   /// The numeric value extracted from the input, or `null` if empty or invalid.
   final num? number;
 
+  /// Display-only characters appended after the user's last digit.
+  final String padding;
+
   /// Creates a [FormatResult] with the given [value] and [number].
-  FormatResult(this.value, this.number);
+  FormatResult(this.value, this.number, {this.padding = ''});
 
   @override
   String toString() {
@@ -37,10 +40,11 @@ class FormatResult {
       other is FormatResult &&
           runtimeType == other.runtimeType &&
           value == other.value &&
-          number == other.number;
+          number == other.number &&
+          padding == other.padding;
 
   @override
-  int get hashCode => value.hashCode ^ number.hashCode;
+  int get hashCode => Object.hash(value, number, padding);
 }
 
 /// Parses and formats numbers according to locale-aware ICU number format patterns.
@@ -204,6 +208,7 @@ class ParsedNumberFormat {
     num number = 0;
     var isNegative = false;
     var numericEnd = 0;
+    var padding = '';
 
     for (final part in parts) {
       final partResult = part.format(result, charPosition);
@@ -231,8 +236,14 @@ class ParsedNumberFormat {
         }
       } else if (part is RealPart) {
         return FormatResult(result, null);
-      } else if (part is DecimalPart) {
-        // do nothing
+      }
+      if (part is DecimalPart && part.minLength > 0) {
+        final length = partResult.offset;
+        if (length == 0) {
+          padding = part.decimalSeparator + '0' * part.minLength;
+        } else if (length <= part.minLength) {
+          padding = '0' * (part.minLength + 1 - length);
+        }
       }
     }
     if (charPosition != result.text.length) {
@@ -254,7 +265,11 @@ class ParsedNumberFormat {
       );
     }
 
-    return FormatResult(result, number);
+    // Pad only after parsing so the caret stays at the end of the input.
+    if (padding.isNotEmpty) {
+      result = result.copyWith(text: result.text + padding);
+    }
+    return FormatResult(result, number, padding: padding);
   }
 
   String formatString(num value) {
