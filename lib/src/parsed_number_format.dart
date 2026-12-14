@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:intl/number_symbols.dart';
@@ -142,8 +144,13 @@ class ParsedNumberFormat {
     final format = NumberFormat(mask);
     final resolvedCurrencySymbol =
         currencySymbol ?? format.simpleCurrencySymbol(currencyCode);
-    final min = minimalFractionDigits ?? format.minimumFractionDigits;
-    final max = maximumFractionDigits ?? format.maximumFractionDigits;
+    // Apply the toStringAsFixed ceiling to editing and display alike.
+    final min =
+        math.min(minimalFractionDigits ?? format.minimumFractionDigits, 20);
+    final max =
+        math.min(maximumFractionDigits ?? format.maximumFractionDigits, 20);
+    RangeError.checkValueInInterval(max, 0, 20, 'maximumFractionDigits');
+    RangeError.checkValueInInterval(min, 0, max, 'minimalFractionDigits');
 
     List<NumberFormatPart> parse(String pattern) =>
         pattern.getNumberFormatParts(
@@ -396,12 +403,13 @@ class ParsedNumberFormat {
       return '';
     }
     // Round once before grouping so a carry changes the whole part too.
-    // Keep integers exact even beyond double's precision.
+    // At 1e21 toStringAsFixed switches to exponent notation. BigInt keeps
+    // whole digits intact without saturating at the native int bounds.
     final decimal = parts.whereType<DecimalPart>().firstOrNull;
-    final precision = decimal?.maxLength.clamp(0, 20) ?? 0;
+    final precision = decimal?.maxLength ?? 0;
     final fixed = precision > 0 && value is double && value.abs() < 1e21
         ? value.abs().toStringAsFixed(precision).split('.')
-        : [value.abs().toInt().toString()];
+        : [BigInt.from(value).abs().toString()];
     final result = StringBuffer();
 
     final negative = value < 0 && _allowNegative;
@@ -435,7 +443,7 @@ class ParsedNumberFormat {
       }
       if (part is DecimalPart) {
         final min = part.minLength;
-        final max = part.maxLength.clamp(0, 20);
+        final max = part.maxLength;
 
         final stringValue = fixed.length == 2 ? fixed.last : '0' * max;
         final hasSignificantDigits =

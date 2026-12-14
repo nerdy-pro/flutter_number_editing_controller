@@ -167,7 +167,7 @@ class RealPart extends NumberFormatPart {
 
   @override
   String toString() {
-    return 'RealPart{grouping: $grouping}';
+    return 'RealPart{grouping: $grouping, allowNegative: $allowNegative}';
   }
 
   @override
@@ -175,10 +175,11 @@ class RealPart extends NumberFormatPart {
       identical(this, other) ||
       other is RealPart &&
           runtimeType == other.runtimeType &&
-          grouping == other.grouping;
+          grouping == other.grouping &&
+          allowNegative == other.allowNegative;
 
   @override
-  int get hashCode => grouping.hashCode;
+  int get hashCode => Object.hash(grouping, allowNegative);
 }
 
 /// A part that represents the fractional/decimal portion of a number.
