@@ -13,7 +13,7 @@ the field can show `$1,234.56` while `controller.number` returns `1234.56`.
 ## Installation
 
 ```shell
-flutter pub add "number_editing_controller:^2.1.2"
+flutter pub add "number_editing_controller:^2.2.0"
 ```
 
 Requires Flutter 3.19.0 or later and Dart 3.3.0 or later in the Dart 3 series.
