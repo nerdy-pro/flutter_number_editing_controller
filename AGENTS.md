@@ -53,6 +53,11 @@ flutter test --platform chrome
 
 Check a fresh dependency resolution as well as the minimum SDK. Keep the root lockfile ignored and track `example/pubspec.lock`. Verify consumer compilation before changing SDK bounds and synchronize the manifests, README and CI matrix.
 
+### Weekly dependency review
+
+- Review Dependabot updates for the package, example and GitHub Actions. Check release notes for changes to SDK requirements, workflow inputs and behavior in consuming apps.
+- Confirm dependency resolution and tests pass on the minimum and stable Flutter versions before merging. For `intl` updates, compare locale patterns, currency symbols, separators and parsed amounts across supported versions.
+
 ## Release procedure
 
 1. Choose a patch for compatible fixes, a minor for optional additions, or a major for changes requiring callers to change code, setup or working configurations. Check runtime behavior and SDK support too. Explain breaking changes, migration steps and the previous compatible version in the README and changelog.
