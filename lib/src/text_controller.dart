@@ -299,9 +299,12 @@ mixin _NumberEditingMixin on TextEditingController
   }
 
   void _rebuildFormat() {
+    final previous = _format;
     _format = _buildFormat();
     if (_number != null) {
       number = _number;
+    } else if (previous.hasStaleAffixes(text, _format)) {
+      clear();
     }
   }
 }

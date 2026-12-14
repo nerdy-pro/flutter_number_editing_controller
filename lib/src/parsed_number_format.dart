@@ -145,23 +145,33 @@ class ParsedNumberFormat {
     final min = minimalFractionDigits ?? format.minimumFractionDigits;
     final max = maximumFractionDigits ?? format.maximumFractionDigits;
 
-    var parts = mask.getNumberFormatParts(
-      minDecimalPart: min,
-      maxDecimalPart: max,
-      currencySign: resolvedCurrencySymbol,
-      decimalSeparatorSign: decimalSeparator ?? symbols.DECIMAL_SEP,
-      groupSeparatorSign: groupSeparator ?? symbols.GROUP_SEP,
-      allowNegative: allowNegative,
-    );
+    List<NumberFormatPart> parse(String pattern) =>
+        pattern.getNumberFormatParts(
+          minDecimalPart: min,
+          maxDecimalPart: max,
+          currencySign: resolvedCurrencySymbol,
+          decimalSeparatorSign: decimalSeparator ?? symbols.DECIMAL_SEP,
+          groupSeparatorSign: groupSeparator ?? symbols.GROUP_SEP,
+          allowNegative: allowNegative,
+        );
 
+    final patterns = mask.split(';');
+    final parts = parse(patterns.first);
     if (!showCurrencySymbol) {
-      parts = parts.where((p) => p is! StaticPart).toList();
+      parts.removeWhere((part) => part is StaticPart);
     }
 
-    return ParsedNumberFormat._(parts, allowNegative);
+    // ICU subpatterns share the numeric portion but can have different
+    // affixes, including sign-specific spacing and accounting parentheses.
+    final negative = showCurrencySymbol && patterns.length > 1
+        ? ParsedNumberFormat._(parse(patterns.last), allowNegative)
+        : null;
+    return ParsedNumberFormat._(parts, allowNegative, negative);
   }
 
-  ParsedNumberFormat._(this.parts, this._allowNegative);
+  final ParsedNumberFormat? _negative;
+
+  ParsedNumberFormat._(this.parts, this._allowNegative, [this._negative]);
 
   /// Resolves the currency symbol for the given parameters.
   static String resolvedSymbol({
@@ -208,14 +218,28 @@ class ParsedNumberFormat {
       .cast<StaticPart>()
       .fold<String>('', (suffix, part) => part.content + suffix);
 
+  /// Whether [text] contains only the affixes replaced by [next].
+  bool hasStaleAffixes(String text, ParsedNumberFormat next) {
+    if (text.isEmpty || (_prefix == next._prefix && _suffix == next._suffix)) {
+      return false;
+    }
+    // A selection may have removed the space along with the last digit.
+    final decoration = _prefix + _suffix;
+    return text == decoration || text == decoration.trim();
+  }
+
   /// Keep a collapsed caret inside the amount, including on initial focus.
   TextEditingValue constrainCaret(TextEditingValue value) {
     final selection = value.selection;
-    final end = value.text.length - _suffix.length;
-    if (_suffix.isEmpty ||
+    final negative = _negative;
+    final suffix = negative != null && value.text.startsWith(negative._prefix)
+        ? negative._suffix
+        : _suffix;
+    final end = value.text.length - suffix.length;
+    if (suffix.isEmpty ||
         !selection.isCollapsed ||
         selection.extentOffset <= end ||
-        !value.text.endsWith(_suffix)) {
+        !value.text.endsWith(suffix)) {
       return value;
     }
     return value.copyWith(
@@ -260,8 +284,41 @@ class ParsedNumberFormat {
     return normalized;
   }
 
+  // Parse each edit with one numeric sign, then restore the locale's affixes.
+  // TextEditingValue.replaced keeps offsets aligned when spacing changes.
+  TextEditingValue _replaceAffixes(
+    TextEditingValue value, {
+    required String oldPrefix,
+    required String newPrefix,
+    required String oldSuffix,
+    required String newSuffix,
+  }) {
+    if (oldSuffix != newSuffix && value.text.endsWith(oldSuffix)) {
+      final end = value.text.length;
+      value = value.replaced(
+        TextRange(start: end - oldSuffix.length, end: end),
+        newSuffix,
+      );
+    }
+    if (oldPrefix != newPrefix) {
+      value =
+          value.replaced(TextRange(start: 0, end: oldPrefix.length), newPrefix);
+    }
+    return value;
+  }
+
   FormatResult formatValue(TextEditingValue textEditingValue) {
     var result = _normalizeSign(textEditingValue);
+    final negative = _negative;
+    if (negative != null && result.text.startsWith(negative._prefix)) {
+      result = _replaceAffixes(
+        result,
+        oldPrefix: negative._prefix,
+        newPrefix: '$_prefix-',
+        oldSuffix: negative._suffix,
+        newSuffix: _suffix,
+      );
+    }
     var charPosition = 0;
 
     if (result.text.isEmpty) {
@@ -312,6 +369,19 @@ class ParsedNumberFormat {
       );
     }
 
+    // Keep a lone minus editable until there are digits to enclose.
+    // Otherwise backspace inside accounting parentheses deletes the symbol.
+    if (negative != null &&
+        result.text.startsWith('$_prefix-') &&
+        (negative._suffix == _suffix || result.text != '$_prefix-')) {
+      result = _replaceAffixes(
+        result,
+        oldPrefix: '$_prefix-',
+        newPrefix: negative._prefix,
+        oldSuffix: _suffix,
+        newSuffix: negative._suffix,
+      );
+    }
     result = constrainCaret(result);
 
     // Pad only after parsing so the caret stays at the end of the input.
@@ -334,13 +404,15 @@ class ParsedNumberFormat {
         : [value.abs().toInt().toString()];
     final result = StringBuffer();
 
-    for (final part in parts) {
+    final negative = value < 0 && _allowNegative;
+    final pattern = negative ? _negative ?? this : this;
+    for (final part in pattern.parts) {
       if (part is StaticPart) {
         result.write(part.content);
         continue;
       }
       if (part is RealPart) {
-        if (value < 0 && _allowNegative) {
+        if (negative && _negative == null) {
           result.write('-');
         }
         final stringValue = fixed.first;
