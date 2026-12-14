@@ -1,6 +1,7 @@
 name: number_editing_controller
-description: A TextEditingController that formats numbers, decimals, and currencies as you type with locale support.
+description: Flutter TextEditingController for currency, decimal and integer input. Read numeric values as users type with locale-aware formatting.
 version: 2.1.1
+homepage: https://nerdy.pro/open-source/flutter-number-editing-controller
 repository: https://github.com/nerdy-pro/flutter_number_editing_controller
 issue_tracker: https://github.com/nerdy-pro/flutter_number_editing_controller/issues
 
@@ -9,6 +10,7 @@ topics:
   - number-format
   - currency
   - input
+  - decimal
 
 environment:
   sdk: ">=3.3.0 <4.0.0"

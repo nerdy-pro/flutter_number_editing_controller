@@ -1,36 +1,53 @@
 import 'package:flutter/widgets.dart';
 import 'package:number_editing_controller/src/parsed_number_format.dart';
 
-/// A [TextEditingController] that automatically formats user input as
-/// numbers, decimals, or currencies with locale-aware formatting.
+/// A [TextEditingController] that formats numbers as the user types.
 ///
-/// Use one of the factory constructors to create an instance:
-/// - [NumberEditingTextController.currency] for currency amounts
-/// - [NumberEditingTextController.decimal] for decimal numbers
-/// - [NumberEditingTextController.integer] for integers
+/// Use [NumberEditingTextController.integer] for whole numbers,
+/// [NumberEditingTextController.decimal] for fractional values or
+/// [NumberEditingTextController.currency] for amounts with a currency symbol.
+/// Use the concrete controller types to access format-specific settings.
 ///
-/// Or instantiate the subclasses directly:
-/// - [CurrencyEditingController]
-/// - [DecimalEditingController]
-/// - [IntegerEditingController]
+/// Read [number] for the numeric value. The displayed [text] can include
+/// separators, padding and a rounded representation of the assigned value.
 ///
-/// The formatted text is displayed in the `TextField`, while the underlying
-/// numeric value can be accessed via the [number] property.
+/// ```dart
+/// final amount = NumberEditingTextController.decimal(
+///   locale: 'en',
+///   minimalFractionDigits: 2,
+///   maximumFractionDigits: 2,
+///   value: 1234.567,
+/// );
+/// assert(amount.text == '1,234.57');
+/// assert(amount.number == 1234.567);
+/// amount.locale = 'de';
+/// assert(amount.text == '1.234,57');
+/// amount.number = null;
+/// assert(amount.text.isEmpty);
+/// amount.dispose();
+/// ```
 ///
-/// Formatting options such as [locale], [groupSeparator], and [allowNegative]
-/// can be changed at any time. Changing an option automatically reformats the
-/// current value.
+/// When using a controller in a Flutter widget, create it once and dispose of
+/// it when the owning state is disposed. Assign [number] outside the build
+/// method because changes can notify listeners.
+///
+/// All factories start empty unless given a value. They allow negatives by
+/// default and use the current `intl` locale when no locale is supplied.
+/// Pass the app's locale explicitly if it differs from the `intl` locale.
 abstract interface class NumberEditingTextController
     implements TextEditingController {
-  /// Creates a controller instance suitable for formatting input as a currency amount.
+  /// Creates a [CurrencyEditingController] with a visible symbol.
   ///
-  /// [locale] - locale to be used for number formatting, defaults to [Intl.getCurrentLocale()]
-  /// [currencyName] - 3-letter ISO 4217 currency code (e.g. USD, EUR, TRY)
-  /// [currencySymbol] - currency symbol (e.g. $, €, ₺)
-  /// [value] - optional initial value
-  /// [decimalSeparator] - symbol used to separate the decimal part
-  /// [groupSeparator] - symbol used to group digits
-  /// [allowNegative] - whether to allow negative number input
+  /// [currencyName] defaults to the ISO 4217 currency code for [locale].
+  /// [currencySymbol] overrides the symbol resolved by `intl`. Changing the
+  /// code does not convert [value] or change the locale's currency pattern.
+  /// The pattern determines symbol placement and maximum fraction digits.
+  /// Whole amounts have no fraction padding.
+  ///
+  /// [decimalSeparator] and [groupSeparator] default to the locale's symbols.
+  /// Use distinct, single-character separators to avoid ambiguous input.
+  /// To hide the symbol, construct [CurrencyEditingController] directly
+  /// with `showCurrencySymbol: false`.
   factory NumberEditingTextController.currency({
     String? locale,
     String? currencyName,
@@ -41,15 +58,20 @@ abstract interface class NumberEditingTextController
     bool allowNegative,
   }) = CurrencyEditingController;
 
-  /// Creates a controller instance suitable for formatting input as a decimal number.
+  /// Creates a [DecimalEditingController] using the decimal pattern for [locale].
   ///
-  /// [locale] - locale to be used for number formatting, defaults to [Intl.getCurrentLocale()]
-  /// [minimalFractionDigits] - minimum number of fraction digits
-  /// [maximumFractionDigits] - maximum number of fraction digits
-  /// [value] - optional initial value
-  /// [decimalSeparator] - symbol used to separate the decimal part
-  /// [groupSeparator] - symbol used to group digits
-  /// [allowNegative] - whether to allow negative number input
+  /// [minimalFractionDigits] and [maximumFractionDigits] default to the
+  /// pattern's limits (0 and 3 for English). Use limits satisfying
+  /// `0 <= minimalFractionDigits <= maximumFractionDigits <= 20`.
+  /// Inconsistent limits can cause a range error during formatting.
+  ///
+  /// Display padding leaves the caret after the last typed digit. Extra
+  /// fractional digits are discarded while typing. Assigning a numeric
+  /// [value] rounds its display when the maximum is positive and truncates
+  /// the fraction when it is zero.
+  ///
+  /// [decimalSeparator] and [groupSeparator] default to the locale's symbols.
+  /// Use distinct, single-character separators to avoid ambiguous input.
   factory NumberEditingTextController.decimal({
     String? locale,
     int? minimalFractionDigits,
@@ -60,12 +82,11 @@ abstract interface class NumberEditingTextController
     bool allowNegative,
   }) = DecimalEditingController;
 
-  /// Creates a controller instance suitable for formatting input as an integer.
+  /// Creates an [IntegerEditingController] using grouping for [locale].
   ///
-  /// [locale] - locale to be used for number formatting, defaults to [Intl.getCurrentLocale()]
-  /// [value] - optional initial value
-  /// [groupSeparator] - symbol used to group digits
-  /// [allowNegative] - whether to allow negative number input
+  /// Set [groupSeparator] to `''` to disable grouping. Pass an integer for
+  /// [value] because a fractional assignment displays only the whole part
+  /// while [number] retains the assigned fraction.
   factory NumberEditingTextController.integer({
     String? locale,
     num? value,
@@ -73,32 +94,42 @@ abstract interface class NumberEditingTextController
     bool allowNegative,
   }) = IntegerEditingController;
 
-  /// The locale used for number formatting.
+  /// The requested locale, or `null` to use the current `intl` locale.
   ///
   /// Setting this rebuilds the format and reformats the current value.
   String? get locale;
   set locale(String? value);
 
-  /// The symbol used to group digits (e.g. `,` in `1,000`).
+  /// The grouping override, or `null` for the locale's grouping symbol.
+  ///
+  /// Use `''` to disable grouping.
   ///
   /// Setting this rebuilds the format and reformats the current value.
   String? get groupSeparator;
   set groupSeparator(String? value);
 
-  /// Whether negative number input is allowed.
+  /// Whether negative number input is allowed. Defaults to `true`.
+  ///
+  /// Setting this to `false` converts a negative amount to its absolute
+  /// value. Re-enabling negative input does not restore the sign.
   ///
   /// Setting this rebuilds the format and reformats the current value.
   bool get allowNegative;
   set allowNegative(bool value);
 
-  /// The underlying numeric value extracted from the formatted text.
+  /// The assigned amount or the number parsed from the most recent text edit.
   ///
-  /// Returns `null` when the text field is empty or contains no valid number.
+  /// Clearing the field returns `null`. A lone minus sign can temporarily yield
+  /// zero. Validate the amount before submitting a form. Changing only the
+  /// selection or composing range preserves the assigned precision.
   num? get number;
 
   /// Sets the numeric value and updates the displayed text with formatting.
   ///
-  /// Setting to `null` clears the text field.
+  /// Assign a finite number to display an amount. Assign `null` to clear it.
+  /// Non-finite values can leave the text empty while [number] retains the
+  /// value. Assignment resets the selection and composing range. When
+  /// [allowNegative] is `false`, the controller stores the absolute value.
   set number(num? number);
 }
 
@@ -224,7 +255,10 @@ class CurrencyEditingController extends TextEditingController
   @override
   late ParsedNumberFormat _format;
 
-  /// Creates a controller for formatting input as a currency amount.
+  /// Uses the defaults of [NumberEditingTextController.currency].
+  ///
+  /// Set [showCurrencySymbol] to `false` when rendering the symbol separately.
+  /// [resolvedCurrencySymbol] and [currencySymbolPosition] remain available.
   CurrencyEditingController({
     String? locale,
     String? currencyName,
@@ -337,7 +371,7 @@ class DecimalEditingController extends TextEditingController
   @override
   late ParsedNumberFormat _format;
 
-  /// Creates a controller for formatting input as a decimal number.
+  /// Uses the defaults of [NumberEditingTextController.decimal].
   DecimalEditingController({
     String? locale,
     int? minimalFractionDigits,
@@ -409,7 +443,7 @@ class IntegerEditingController extends TextEditingController
   @override
   late ParsedNumberFormat _format;
 
-  /// Creates a controller for formatting input as an integer.
+  /// Uses the defaults of [NumberEditingTextController.integer].
   IntegerEditingController({
     String? locale,
     num? value,
