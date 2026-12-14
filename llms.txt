@@ -7,9 +7,9 @@
 - [Package and installation](https://pub.dev/packages/number_editing_controller): Run `flutter pub add number_editing_controller` and import `package:number_editing_controller/number_editing_controller.dart`.
 - [Quick start](https://github.com/nerdy-pro/flutter_number_editing_controller#quick-start): Keep one controller in widget state, pass it to `TextField(controller: controller)` and dispose it with the state.
 - [API reference](https://pub.dev/documentation/number_editing_controller/latest/): Use `NumberEditingTextController.integer()` for counts, `.decimal()` for adjustable fraction limits or `.currency()` for money.
-- [Example app](https://github.com/nerdy-pro/flutter_number_editing_controller/tree/main/example/lib/variants): Use `CurrencyEditingController(showCurrencySymbol: false)` with a fixed prefix or suffix. The factory lacks this parameter.
+- [Example app](https://github.com/nerdy-pro/flutter_number_editing_controller/tree/main/example/lib/variants): Use `NumberEditingTextController.currency(showCurrencySymbol: false)` with a fixed prefix or suffix. Use `CurrencyEditingController` to read the resolved symbol and its position. Both constructors show the symbol by default.
 
-Read `controller.number` as `num?`. Assign a number to update the field or assign `null` to clear it. Use `controller.text` for display. Set `locale` explicitly when matching an app locale. Use a single character for the decimal separator. Grouping accepts strings such as `'__'` and switches off when the same symbol marks fractions. Check currency precision for your locale.
+Read `controller.number` as `num?`. Assign a number to update the field or assign `null` to clear it. Use `controller.text` for display. Set `locale` explicitly when matching an app locale. Use a single character for the decimal separator. Grouping accepts strings such as `'__'` and switches off when the same symbol marks fractions. Currency precision defaults to the locale pattern. Set `useCurrencyFractionDigits: true` to limit fractions by currency code (JPY 0, USD 2, KWD 3). Typing discards excess digits. Assignment rounds the display and preserves `number`.
 
 ## Reference
 

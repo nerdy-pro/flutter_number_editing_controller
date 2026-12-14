@@ -63,6 +63,7 @@ class ParsedNumberFormat {
     String? groupSeparator,
     bool allowNegative = true,
     bool showCurrencySymbol = true,
+    bool useCurrencyFractionDigits = false,
   }) {
     final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists)!;
     final symbols = numberFormatSymbols[currentLocale] as NumberSymbols;
@@ -75,6 +76,7 @@ class ParsedNumberFormat {
       currencyName: currencyName,
       currencySymbol: currencySymbol,
       minimalFractionDigits: 0,
+      useCurrencyFractionDigits: useCurrencyFractionDigits,
       decimalSeparator: decimalSeparator,
       groupSeparator: groupSeparator,
       allowNegative: allowNegative,
@@ -139,9 +141,12 @@ class ParsedNumberFormat {
     String? groupSeparator,
     required bool allowNegative,
     bool showCurrencySymbol = true,
+    bool useCurrencyFractionDigits = false,
   }) {
     final currencyCode = currencyName ?? symbols.DEF_CURRENCY_CODE;
-    final format = NumberFormat(mask);
+    final format = useCurrencyFractionDigits
+        ? NumberFormat.currency(locale: locale, name: currencyCode)
+        : NumberFormat(mask);
     final resolvedCurrencySymbol =
         currencySymbol ?? format.simpleCurrencySymbol(currencyCode);
     // Apply the toStringAsFixed ceiling to editing and display alike.
@@ -156,6 +161,7 @@ class ParsedNumberFormat {
         pattern.getNumberFormatParts(
           minDecimalPart: min,
           maxDecimalPart: max,
+          keepDecimalBoundary: useCurrencyFractionDigits,
           currencySign: resolvedCurrencySymbol,
           decimalSeparatorSign: decimalSeparator ?? symbols.DECIMAL_SEP,
           groupSeparatorSign: groupSeparator ?? symbols.GROUP_SEP,
@@ -314,7 +320,32 @@ class ParsedNumberFormat {
     return value;
   }
 
-  FormatResult formatValue(TextEditingValue textEditingValue) {
+  bool _keepDecimalBoundary(
+    TextEditingValue previous,
+    TextEditingValue incoming,
+    String separator,
+  ) {
+    final selection = previous.selection;
+    if (!selection.isValid || !incoming.selection.isValid) {
+      return false;
+    }
+    final insertedSeparator = previous.text.replaceRange(
+      selection.start,
+      selection.end,
+      separator,
+    );
+    if (incoming.text == insertedSeparator) {
+      return true;
+    }
+    final beforeCaret = previous.text.substring(0, selection.start);
+    return beforeCaret.endsWith(separator) &&
+        incoming.text.startsWith(beforeCaret);
+  }
+
+  FormatResult formatValue(
+    TextEditingValue textEditingValue, {
+    required TextEditingValue previous,
+  }) {
     var result = _normalizeSign(textEditingValue);
     final negative = _negative;
     if (negative != null && result.text.startsWith(negative._prefix)) {
@@ -338,6 +369,26 @@ class ParsedNumberFormat {
 
     for (final part in parts) {
       final partResult = part.format(result, charPosition);
+      if (part is DecimalPart && part.maxLength == 0 && partResult.offset > 0) {
+        // A pasted fraction can be discarded in one edit. During sequential
+        // typing keep the separator to prevent 1.23 from becoming 123.
+        final removedDigits = result.text.length > partResult.value.text.length;
+        if (removedDigits &&
+            !_keepDecimalBoundary(
+              previous,
+              textEditingValue,
+              part.decimalSeparator,
+            )) {
+          result = partResult.value.replaced(
+            TextRange(
+              start: charPosition,
+              end: charPosition + partResult.offset,
+            ),
+            '',
+          );
+          continue;
+        }
+      }
       charPosition += partResult.offset;
       result = partResult.value;
       final resultNumber = partResult.number;
@@ -407,7 +458,7 @@ class ParsedNumberFormat {
     // whole digits intact without saturating at the native int bounds.
     final decimal = parts.whereType<DecimalPart>().firstOrNull;
     final precision = decimal?.maxLength ?? 0;
-    final fixed = precision > 0 && value is double && value.abs() < 1e21
+    final fixed = decimal != null && value is double && value.abs() < 1e21
         ? value.abs().toStringAsFixed(precision).split('.')
         : [BigInt.from(value).abs().toString()];
     final result = StringBuffer();

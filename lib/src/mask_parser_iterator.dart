@@ -6,6 +6,7 @@ extension NumberFormatPartExt on String {
   List<NumberFormatPart> getNumberFormatParts({
     required int minDecimalPart,
     required int maxDecimalPart,
+    bool keepDecimalBoundary = false,
     required String currencySign,
     required String decimalSeparatorSign,
     required String groupSeparatorSign,
@@ -24,7 +25,7 @@ extension NumberFormatPartExt on String {
 
     final result = <NumberFormatPart>[];
 
-    final hasDecimalPart = maxDecimalPart != 0;
+    final hasDecimalPart = maxDecimalPart != 0 || keepDecimalBoundary;
     // A grouping separator is stripped on input. Give the decimal separator
     // precedence so a collision cannot turn 42.99 into 4299.
     final useGrouping = groupSeparatorSign.isNotEmpty &&

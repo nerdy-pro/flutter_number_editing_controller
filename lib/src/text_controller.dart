@@ -36,28 +36,36 @@ import 'package:number_editing_controller/src/parsed_number_format.dart';
 /// Pass the app's locale explicitly if it differs from the `intl` locale.
 abstract interface class NumberEditingTextController
     implements TextEditingController {
-  /// Creates a [CurrencyEditingController] with a visible symbol.
+  /// Creates a [CurrencyEditingController] with a visible symbol by default.
   ///
   /// [currencyName] defaults to the ISO 4217 currency code for [locale].
   /// [currencySymbol] overrides the symbol resolved by `intl`. Changing the
   /// code does not convert [value] or change the locale's currency pattern.
-  /// The pattern determines symbol placement and maximum fraction digits.
-  /// Whole amounts have no fraction padding.
+  /// The pattern determines symbol placement and, by default, the maximum
+  /// fraction digits. Set [useCurrencyFractionDigits] to `true` to use the
+  /// currency's limit from `intl` (0 for JPY, 2 for USD and 3 for KWD).
+  /// The display rounds assigned amounts without changing [number]. Typing
+  /// discards excess fraction digits. Whole amounts have no fraction padding.
+  /// For a zero-digit currency a typed decimal separator can remain until
+  /// backspace so subsequent digits cannot become part of the whole amount.
+  ///
   /// When negatives are allowed, a minus before or after a currency prefix
   /// is displayed immediately before the digits.
   ///
   /// [decimalSeparator] and [groupSeparator] default to the locale's symbols.
   /// If the symbols match and fractions are enabled, grouping is disabled.
-  /// To hide the symbol, construct [CurrencyEditingController] directly
-  /// with `showCurrencySymbol: false`.
+  /// [showCurrencySymbol] defaults to `true`. Set it to `false` to omit the
+  /// symbol and its spacing when rendering the symbol outside the field.
   factory NumberEditingTextController.currency({
     String? locale,
     String? currencyName,
     String? currencySymbol,
+    bool showCurrencySymbol,
     num? value,
     String? decimalSeparator,
     String? groupSeparator,
     bool allowNegative,
+    bool useCurrencyFractionDigits,
   }) = CurrencyEditingController;
 
   /// Creates a [DecimalEditingController] using the decimal pattern for [locale].
@@ -247,7 +255,7 @@ mixin _NumberEditingMixin on TextEditingController
         '',
       );
     }
-    final result = _format.formatValue(newValue);
+    final result = _format.formatValue(newValue, previous: value);
     _number = result.number;
     _padding = result.padding;
     super.value = result.value;
@@ -330,6 +338,7 @@ class CurrencyEditingController extends TextEditingController
   String? _currencySymbol;
   String? _decimalSeparator;
   bool _showCurrencySymbol;
+  final bool _useCurrencyFractionDigits;
 
   @override
   late ParsedNumberFormat _format;
@@ -338,6 +347,8 @@ class CurrencyEditingController extends TextEditingController
   ///
   /// Set [showCurrencySymbol] to `false` when rendering the symbol separately.
   /// [resolvedCurrencySymbol] and [currencySymbolPosition] remain available.
+  /// [useCurrencyFractionDigits] defaults to `false`. When enabled, changing
+  /// [currencyName] or [locale] recalculates the currency's fraction limit.
   CurrencyEditingController({
     String? locale,
     String? currencyName,
@@ -347,7 +358,9 @@ class CurrencyEditingController extends TextEditingController
     String? groupSeparator,
     bool allowNegative = true,
     bool showCurrencySymbol = true,
+    bool useCurrencyFractionDigits = false,
   })  : _currencyName = currencyName,
+        _useCurrencyFractionDigits = useCurrencyFractionDigits,
         _currencySymbol = currencySymbol,
         _decimalSeparator = decimalSeparator,
         _showCurrencySymbol = showCurrencySymbol {
@@ -434,6 +447,7 @@ class CurrencyEditingController extends TextEditingController
         groupSeparator: _groupSeparator,
         allowNegative: _allowNegative,
         showCurrencySymbol: _showCurrencySymbol,
+        useCurrencyFractionDigits: _useCurrencyFractionDigits,
       );
 }
 
