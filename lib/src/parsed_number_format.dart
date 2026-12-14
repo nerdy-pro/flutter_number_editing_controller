@@ -282,6 +282,13 @@ class ParsedNumberFormat {
     if (value is double && (value.isNaN || value.isInfinite)) {
       return '';
     }
+    // Round once before grouping so a carry changes the whole part too.
+    // Keep integers exact even beyond double's precision.
+    final decimal = parts.whereType<DecimalPart>().firstOrNull;
+    final precision = decimal?.maxLength.clamp(0, 20) ?? 0;
+    final fixed = precision > 0 && value is double && value.abs() < 1e21
+        ? value.abs().toStringAsFixed(precision).split('.')
+        : [value.abs().toInt().toString()];
     final result = StringBuffer();
 
     for (final part in parts) {
@@ -293,7 +300,7 @@ class ParsedNumberFormat {
         if (value < 0 && _allowNegative) {
           result.write('-');
         }
-        final stringValue = value.abs().toInt().toString();
+        final stringValue = fixed.first;
         final grouping = part.grouping;
         if (grouping is NoGrouping) {
           result.write(stringValue);
@@ -315,7 +322,7 @@ class ParsedNumberFormat {
         final min = part.minLength;
         final max = part.maxLength.clamp(0, 20);
 
-        final stringValue = value.toStringAsFixed(max).split('.').last;
+        final stringValue = fixed.length == 2 ? fixed.last : '0' * max;
         final hasSignificantDigits =
             stringValue.characters.any((e) => e != '0');
         if (min == 0 && !hasSignificantDigits) {
