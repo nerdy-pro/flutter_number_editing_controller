@@ -27,6 +27,28 @@ flutter pub add number_editing_controller
 
 Requires Flutter 3.19+ and Dart 3.3+.
 
+## Migrating subclasses from 2.0.0
+
+Version 2.0.0 was the last verified release where you could extend
+`NumberEditingTextController` and call `super.integer(...)`. Since 2.1.0,
+the public interface uses factories that return concrete controllers.
+Existing factory calls need no changes.
+
+For an integer subclass, change the superclass and call its unnamed constructor.
+
+```dart
+import 'package:number_editing_controller/number_editing_controller.dart';
+
+class QuantityController extends IntegerEditingController {
+  QuantityController() : super(locale: 'en');
+}
+```
+
+Use `DecimalEditingController` or `CurrencyEditingController` for the other
+formats. Custom implementations must provide the mutable `locale`,
+`groupSeparator`, and `allowNegative` properties as well as `number`.
+If you need the original superclass while migrating, pin exactly `2.0.0`.
+
 ## Quick start
 
 ```dart

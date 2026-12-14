@@ -1,5 +1,9 @@
 ## 2.1.0
 
+### Subclass migration
+
+* 2.0.0 was the last verified version supporting subclasses of `NumberEditingTextController`. Extend the corresponding concrete controller instead, e.g. `class QuantityController extends IntegerEditingController { QuantityController() : super(locale: 'en'); }`. Factory calls remain compatible. See the README for custom implementations.
+
 ### New features
 
 * **Mutable formatting options.** All formatting parameters (`locale`, `groupSeparator`, `allowNegative`, and type-specific options) are now mutable with getters and setters. Changing any option automatically reformats the current value.
