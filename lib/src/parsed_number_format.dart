@@ -203,10 +203,14 @@ class ParsedNumberFormat {
 
     num number = 0;
     var isNegative = false;
+    var numericEnd = 0;
 
     for (final part in parts) {
       final partResult = part.format(result, charPosition);
       charPosition += partResult.offset;
+      if (part is RealPart || part is DecimalPart) {
+        numericEnd = charPosition;
+      }
       result = partResult.value;
       final resultNumber = partResult.number;
       if (resultNumber != null) {
@@ -235,6 +239,18 @@ class ParsedNumberFormat {
       result = result.replaced(
         TextRange(start: charPosition, end: result.text.length),
         '',
+      );
+    }
+
+    // Inserting a currency suffix moves the caret past it. Keep the next
+    // keystroke inside the amount, without changing range selections.
+    final selection = result.selection;
+    if (selection.isCollapsed && selection.extentOffset > numericEnd) {
+      result = result.copyWith(
+        selection: selection.copyWith(
+          baseOffset: numericEnd,
+          extentOffset: numericEnd,
+        ),
       );
     }
 
