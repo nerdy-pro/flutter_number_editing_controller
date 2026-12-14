@@ -22,7 +22,7 @@ Drop a `NumberEditingTextController` into any `TextField`. The user sees formatt
 ## Installation
 
 ```shell
-flutter pub add number_editing_controller
+flutter pub add "number_editing_controller:^2.1.1"
 ```
 
 Requires Flutter 3.19.0 or later and Dart 3.3.0 or later in the Dart 3 series.
