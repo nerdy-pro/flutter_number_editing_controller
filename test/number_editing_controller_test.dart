@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:number_editing_controller/number_editing_controller.dart';
 
 /// Non-breaking space used by many locales as a group separator.
@@ -1103,9 +1104,22 @@ void main() {
       });
     });
 
-    group('Turkish Lira (multi-char symbol TL)', () {
-      test('set number programmatically', () {
+    group('Turkish lira', () {
+      test('resolves the default symbol from intl', () {
+        final controller = CurrencyEditingController(
+          currencyName: 'TRY',
+          locale: 'tr',
+          value: 1234.56,
+        );
+        final symbol = NumberFormat.simpleCurrency(locale: 'tr', name: 'TRY')
+            .currencySymbol;
+        expect(controller.resolvedCurrencySymbol, symbol);
+        expect(controller.text, '${symbol}1.234,56');
+      });
+
+      test('accepts a multi-character symbol', () {
         final controller = NumberEditingTextController.currency(
+          currencySymbol: 'TL',
           currencyName: 'TRY',
           locale: 'tr',
         );

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:number_editing_controller_example/material.dart';
 import 'package:number_editing_controller/number_editing_controller.dart';
 
 class CurrencyInput extends StatefulWidget {
