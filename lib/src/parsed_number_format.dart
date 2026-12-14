@@ -197,6 +197,26 @@ class ParsedNumberFormat {
         : CurrencySymbolPosition.suffix;
   }
 
+  late final String _suffix = parts.reversed
+      .takeWhile((part) => part is StaticPart)
+      .cast<StaticPart>()
+      .fold<String>('', (suffix, part) => part.content + suffix);
+
+  /// Keep a collapsed caret inside the amount, including on initial focus.
+  TextEditingValue constrainCaret(TextEditingValue value) {
+    final selection = value.selection;
+    final end = value.text.length - _suffix.length;
+    if (_suffix.isEmpty ||
+        !selection.isCollapsed ||
+        selection.extentOffset <= end ||
+        !value.text.endsWith(_suffix)) {
+      return value;
+    }
+    return value.copyWith(
+      selection: selection.copyWith(baseOffset: end, extentOffset: end),
+    );
+  }
+
   FormatResult formatValue(TextEditingValue textEditingValue) {
     var result = textEditingValue;
     var charPosition = 0;
@@ -207,15 +227,11 @@ class ParsedNumberFormat {
 
     num number = 0;
     var isNegative = false;
-    var numericEnd = 0;
     var padding = '';
 
     for (final part in parts) {
       final partResult = part.format(result, charPosition);
       charPosition += partResult.offset;
-      if (part is RealPart || part is DecimalPart) {
-        numericEnd = charPosition;
-      }
       result = partResult.value;
       final resultNumber = partResult.number;
       if (resultNumber != null) {
@@ -253,17 +269,7 @@ class ParsedNumberFormat {
       );
     }
 
-    // Inserting a currency suffix moves the caret past it. Keep the next
-    // keystroke inside the amount, without changing range selections.
-    final selection = result.selection;
-    if (selection.isCollapsed && selection.extentOffset > numericEnd) {
-      result = result.copyWith(
-        selection: selection.copyWith(
-          baseOffset: numericEnd,
-          extentOffset: numericEnd,
-        ),
-      );
-    }
+    result = constrainCaret(result);
 
     // Pad only after parsing so the caret stays at the end of the input.
     if (padding.isNotEmpty) {

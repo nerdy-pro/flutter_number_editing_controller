@@ -174,8 +174,10 @@ mixin _NumberEditingMixin on TextEditingController
 
   @override
   set value(TextEditingValue newValue) {
-    if (_padding.isNotEmpty && newValue.text == text) {
-      super.value = newValue;
+    // The displayed value may be rounded. Selection and composing changes
+    // must not replace the original amount with its displayed approximation.
+    if (newValue.text == text) {
+      super.value = _format.constrainCaret(newValue);
       return;
     }
 
