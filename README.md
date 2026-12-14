@@ -99,7 +99,26 @@ final controller = NumberEditingTextController.decimal(
 
 ### Currency
 
-Choose a currency by its ISO 4217 code. The locale determines where the symbol goes and how many fraction digits you can enter. Changing the code alone may leave the same precision.
+Choose a currency by its ISO 4217 code. By default, the locale's currency pattern determines symbol placement and the fraction limit. Set `useCurrencyFractionDigits: true` to use the currency's limit from `intl` instead. For example, JPY allows no fraction digits, USD allows two and KWD allows three. If you omit `currencyName`, the locale selects the currency.
+
+Typing or pasting discards excess fraction digits. Assigning `number` rounds the display and keeps the original amount. Whole amounts stay unpadded. For JPY, a typed decimal separator stays visible so the next digit cannot change the whole amount. Press backspace to remove it. Changing the currency reformats that same amount without converting it.
+
+```dart
+final amount = CurrencyEditingController(
+  locale: 'en_US',
+  currencyName: 'JPY',
+  useCurrencyFractionDigits: true,
+  showCurrencySymbol: false,
+  value: 12.6789,
+);
+assert(amount.text == '13');
+amount.currencyName = 'USD';
+assert(amount.text == '12.68');
+amount.currencyName = 'KWD';
+assert(amount.text == '12.679');
+assert(amount.number == 12.6789);
+amount.dispose();
+```
 
 With `allowNegative: true`, you can paste either `-$123.45` or `$-123.45` into an English USD field. Both display as `$-123.45` and return `-123.45`. Set `allowNegative: false` to keep the amount positive.
 
@@ -128,11 +147,12 @@ All three constructors accept these options. Use `value` to set the initial amou
 
 ### Currency parameters
 
-The `NumberEditingTextController.currency()` factory accepts the first three options. To hide the symbol, construct a `CurrencyEditingController` directly.
+Both `NumberEditingTextController.currency()` and `CurrencyEditingController` show the symbol by default. Pass `showCurrencySymbol: false` to either constructor to hide the symbol and its spacing.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `currencyName` | `String?` | From locale | ISO 4217 currency code (e.g. `'USD'`, `'EUR'`, `'JPY'`). |
+| `useCurrencyFractionDigits` | `bool` | `false` | Use the currency's maximum fraction digits for input and display (constructor only). |
 | `currencySymbol` | `String?` | From currency code | Custom currency symbol (e.g. `'$'`, `'€'`, `'₺'`). |
 | `decimalSeparator` | `String?` | From locale | Symbol used to separate the decimal part. |
 | `showCurrencySymbol` | `bool` | `true` | Whether to include the currency symbol in the formatted text. Set to `false` when displaying the symbol outside the text field. |
