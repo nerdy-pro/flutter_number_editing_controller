@@ -1,0 +1,40 @@
+# Flutter and Dart output
+.dart_tool/
+.packages
+.flutter-plugins*
+.pub-cache/
+.pub/
+build/
+coverage/
+doc/api/
+pubspec.lock
+.metadata
+.fvmrc
+
+# Editors and local files
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.log
+*.swp
+.DS_Store
+
+# Repository maintenance
+.github/
+.claude/
+AGENTS.md
+CLAUDE.md
+tool/
+
+# The README loads these demos from GitHub.
+/img/
+
+# Keep the example's Dart source and manifest.
+/example/android/
+/example/ios/
+/example/linux/
+/example/macos/
+/example/web/
+/example/windows/

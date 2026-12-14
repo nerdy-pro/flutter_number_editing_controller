@@ -1,0 +1,18 @@
+# number_editing_controller
+
+> Flutter TextField controllers for currency input, locale-aware decimals and grouped integers. Read the amount as a nullable Dart number while the field displays formatted text.
+
+## Integration
+
+- [Package and installation](https://pub.dev/packages/number_editing_controller): Run `flutter pub add number_editing_controller` and import `package:number_editing_controller/number_editing_controller.dart`.
+- [Quick start](https://github.com/nerdy-pro/flutter_number_editing_controller#quick-start): Keep one controller in widget state, pass it to `TextField(controller: controller)` and dispose it with the state.
+- [API reference](https://pub.dev/documentation/number_editing_controller/latest/): Use `NumberEditingTextController.integer()` for counts, `.decimal()` for adjustable fraction limits or `.currency()` for money.
+- [Example app](https://github.com/nerdy-pro/flutter_number_editing_controller/tree/main/example/lib/variants): Use `CurrencyEditingController(showCurrencySymbol: false)` with a fixed prefix or suffix. The factory lacks this parameter.
+
+Read `controller.number` as `num?`. Assign a number to update the field or assign `null` to clear it. Use `controller.text` for display. Set `locale` explicitly when matching an app locale. Choose distinct single-character separators and check currency precision for your locale.
+
+## Reference
+
+- [Limitations](https://github.com/nerdy-pro/flutter_number_editing_controller#known-limitations): Numeric precision, grouping, editing direction and partial input.
+- [Changelog](https://pub.dev/packages/number_editing_controller/changelog): Version history and migration notes.
+- [Nerdy Pro project page](https://nerdy.pro/open-source/flutter-number-editing-controller): Project overview.
