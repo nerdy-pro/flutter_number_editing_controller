@@ -25,7 +25,8 @@ Drop a `NumberEditingTextController` into any `TextField`. The user sees formatt
 flutter pub add number_editing_controller
 ```
 
-Requires Flutter 3.19+ and Dart 3.3+.
+Requires Flutter 3.19.0 or later and Dart 3.3.0 or later in the Dart 3 series.
+The minimum SDK resolves `intl` 0.20.2. Leave `intl` compatible with that version when targeting Flutter 3.19.0.
 
 ## Migrating subclasses from 2.0.0
 
