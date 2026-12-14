@@ -767,31 +767,43 @@ void main() {
       expect(controller.number, anyOf(isNull, equals(0)));
     });
 
-    test('NaN does not crash', () {
-      final controller = NumberEditingTextController.integer(locale: 'en');
-      expect(
-        () => controller.number = double.nan,
-        returnsNormally,
-      );
-    });
+    group('non-finite amounts', () {
+      for (final (kind, create, recovered) in [
+        ('integer', NumberEditingTextController.integer, '42'),
+        ('decimal', NumberEditingTextController.decimal, '42'),
+        ('currency', NumberEditingTextController.currency, r'$42'),
+      ]) {
+        for (final invalid in [
+          double.nan,
+          double.infinity,
+          double.negativeInfinity,
+        ]) {
+          test('$kind starts empty for $invalid', () {
+            final field = create(locale: 'en', value: invalid);
+            addTearDown(field.dispose);
+            expect(field.text, isEmpty);
+            expect(field.number, isNull);
+          });
 
-    test('infinity does not crash', () {
-      final controller = NumberEditingTextController.integer(locale: 'en');
-      expect(
-        () => controller.number = double.infinity,
-        returnsNormally,
-      );
-    });
+          test('$kind clears on $invalid with negatives disabled and recovers',
+              () {
+            final field = create(locale: 'en', value: 17, allowNegative: false);
+            addTearDown(field.dispose);
+            final changes = <(String, num?)>[];
+            field.addListener(() => changes.add((field.text, field.number)));
 
-    test('negative infinity does not crash', () {
-      final controller = NumberEditingTextController.decimal(
-        locale: 'en',
-        maximumFractionDigits: 2,
-      );
-      expect(
-        () => controller.number = double.negativeInfinity,
-        returnsNormally,
-      );
+            field.number = invalid;
+            expect(field.text, isEmpty);
+            expect(field.number, isNull);
+            expect(changes, [('', null)]);
+
+            field.text = '42';
+            expect(field.text, recovered);
+            expect(field.number, 42);
+            expect(changes, [('', null), (recovered, 42)]);
+          });
+        }
+      }
     });
 
     test('typing negative 6+ digit number has correct grouping', () {

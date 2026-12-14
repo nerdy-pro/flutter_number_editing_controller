@@ -31,7 +31,7 @@ import 'package:number_editing_controller/src/parsed_number_format.dart';
 /// it when the owning state is disposed. Assign [number] outside the build
 /// method because changes can notify listeners.
 ///
-/// All factories start empty unless given a value. They allow negatives by
+/// All factories start empty unless given a finite value. They allow negatives by
 /// default and use the current `intl` locale when no locale is supplied.
 /// Pass the app's locale explicitly if it differs from the `intl` locale.
 abstract interface class NumberEditingTextController
@@ -63,9 +63,9 @@ abstract interface class NumberEditingTextController
   /// Creates a [DecimalEditingController] using the decimal pattern for [locale].
   ///
   /// [minimalFractionDigits] and [maximumFractionDigits] default to the
-  /// pattern's limits (0 and 3 for English). Use limits satisfying
-  /// `0 <= minimalFractionDigits <= maximumFractionDigits <= 20`.
-  /// Inconsistent limits can cause a range error during formatting.
+  /// pattern's limits (0 and 3 for English). Formatting caps each limit at
+  /// 20 while the getters retain the requested values. Throws [RangeError]
+  /// for negative limits or an effective minimum above the effective maximum.
   ///
   /// Display padding leaves the caret after the last typed digit. Extra
   /// fractional digits are discarded while typing. Assigning a numeric
@@ -129,10 +129,10 @@ abstract interface class NumberEditingTextController
 
   /// Sets the numeric value and updates the displayed text with formatting.
   ///
-  /// Assign a finite number to display an amount. Assign `null` to clear it.
-  /// Non-finite values can leave the text empty while [number] retains the
-  /// value. Assignment resets the selection and composing range. When
-  /// [allowNegative] is `false`, the controller stores the absolute value.
+  /// Assign a finite number to display an amount. Assigning `null`, NaN or
+  /// either infinity clears the text and sets [number] to `null`. Assignment
+  /// resets the selection and composing range. When [allowNegative] is
+  /// `false`, the controller stores the absolute value of a finite amount.
   set number(num? number);
 }
 
@@ -193,12 +193,21 @@ mixin _NumberEditingMixin on TextEditingController
 
   @override
   set number(num? number) {
-    _padding = '';
-    final effectiveNumber =
-        (number != null && !_allowNegative && number < 0) ? -number : number;
-    _number = effectiveNumber;
+    var effectiveNumber = number;
+    if (number == null || !number.isFinite) {
+      effectiveNumber = null;
+    } else if (!_allowNegative && number < 0) {
+      // Negating the smallest native int overflows. Its magnitude (2^63)
+      // is exactly representable as a double.
+      effectiveNumber = -number;
+      if (effectiveNumber < 0) {
+        effectiveNumber = -number.toDouble();
+      }
+    }
     final text =
         effectiveNumber == null ? '' : _format.formatString(effectiveNumber);
+    _padding = '';
+    _number = effectiveNumber;
     super.value = value.copyWith(
       text: text,
       selection: const TextSelection.collapsed(offset: -1),
@@ -298,9 +307,11 @@ mixin _NumberEditingMixin on TextEditingController
         : next.replaced(TextRange(start: leftStart, end: left), '');
   }
 
-  void _rebuildFormat() {
+  void _rebuildFormat() => _applyFormat(_buildFormat());
+
+  void _applyFormat(ParsedNumberFormat format) {
     final previous = _format;
-    _format = _buildFormat();
+    _format = format;
     if (_number != null) {
       number = _number;
     } else if (previous.hasStaleAffixes(text, _format)) {
@@ -440,6 +451,9 @@ class DecimalEditingController extends TextEditingController
   late ParsedNumberFormat _format;
 
   /// Uses the defaults of [NumberEditingTextController.decimal].
+  ///
+  /// Formatting caps each limit at 20. Throws [RangeError] for negative
+  /// limits or an effective minimum above the effective maximum.
   DecimalEditingController({
     String? locale,
     int? minimalFractionDigits,
@@ -458,28 +472,34 @@ class DecimalEditingController extends TextEditingController
     number = value;
   }
 
-  /// The minimum number of fraction digits to display.
+  /// The requested minimum fraction digits. Formatting uses at most 20.
   ///
-  /// Setting this rebuilds the format and reformats the current value.
+  /// Set to `null` to restore the locale default. Throws [RangeError] without
+  /// changing the controller if the effective minimum is negative or exceeds
+  /// the effective maximum. Raise the maximum first when increasing both limits.
   int? get minimalFractionDigits => _minimalFractionDigits;
   set minimalFractionDigits(int? value) {
     if (_minimalFractionDigits == value) {
       return;
     }
+    final format = _decimalFormat(value, _maximumFractionDigits);
     _minimalFractionDigits = value;
-    _rebuildFormat();
+    _applyFormat(format);
   }
 
-  /// The maximum number of fraction digits to display.
+  /// The requested maximum fraction digits. Formatting uses at most 20.
   ///
-  /// Setting this rebuilds the format and reformats the current value.
+  /// Set to `null` to restore the locale default. Throws [RangeError] without
+  /// changing the controller if the effective maximum is below the effective
+  /// minimum. Lower the minimum first when decreasing both limits.
   int? get maximumFractionDigits => _maximumFractionDigits;
   set maximumFractionDigits(int? value) {
     if (_maximumFractionDigits == value) {
       return;
     }
+    final format = _decimalFormat(_minimalFractionDigits, value);
     _maximumFractionDigits = value;
-    _rebuildFormat();
+    _applyFormat(format);
   }
 
   /// The symbol used to separate the decimal part.
@@ -495,10 +515,14 @@ class DecimalEditingController extends TextEditingController
   }
 
   @override
-  ParsedNumberFormat _buildFormat() => ParsedNumberFormat.decimal(
+  ParsedNumberFormat _buildFormat() =>
+      _decimalFormat(_minimalFractionDigits, _maximumFractionDigits);
+
+  ParsedNumberFormat _decimalFormat(int? min, int? max) =>
+      ParsedNumberFormat.decimal(
         locale: _locale,
-        minimalFractionDigits: _minimalFractionDigits,
-        maximumFractionDigits: _maximumFractionDigits,
+        minimalFractionDigits: min,
+        maximumFractionDigits: max,
         decimalSeparator: _decimalSeparator,
         groupSeparator: _groupSeparator,
         allowNegative: _allowNegative,

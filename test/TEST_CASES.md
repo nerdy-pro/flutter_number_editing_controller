@@ -171,9 +171,9 @@ Unicode legend: `NBSP` = `\u00A0` (non-breaking space), `NNBSP` = `\u202F` (narr
 | Negative decimal parsed incorrectly | decimal | en | maxFrac: 2 | type `-5.14` | `-5.14` | `-5.14` |
 | Group separator at start crashes | integer | en | | type `,5` | - | `null` or `0` |
 | Group separator alone crashes | integer | en | | type `,` | - | `null` or `0` |
-| NaN crashes | integer | en | | set `NaN` | (no crash) | - |
-| Infinity crashes | integer | en | | set `Infinity` | (no crash) | - |
-| Negative infinity crashes | decimal | en | maxFrac: 2 | set `-Infinity` | (no crash) | - |
+| NaN clears the field | integer | en | | set `NaN` | empty | `null` |
+| Infinity clears the field | integer | en | | set `Infinity` | empty | `null` |
+| Negative infinity clears the field | decimal | en | maxFrac: 2 | set `-Infinity` | empty | `null` |
 | Negative 6+ digits wrong grouping | integer | en | | type `-100000` | `-100,000` | `-100000` |
 | Minus before currency symbol preserves sign and digits | currency | en | JPY | type `-¥123,456` | `¥-123,456` | `-123456` |
 | Minus before currency symbol (allowNeg: false) | currency | en | JPY, allowNeg: false | type `-¥123,456` | `¥123,456` | `123456` |

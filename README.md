@@ -253,11 +253,13 @@ The symbol stays in place while the user types. You can style it separately from
 
 ### Number precision
 
-The controller stores a Dart `num` (`int` or `double`). It can display a rounded amount while `controller.number` retains the value you assigned.
+The controller stores a Dart `num` (`int` or `double`). The field can display a rounded amount while `controller.number` retains the value you assigned. Assigning `NaN`, positive infinity, or negative infinity clears the field and sets `controller.number` to `null`.
 
 - On the web, JavaScript numbers can lose integer precision above `2^53 - 1` (9,007,199,254,740,991). This applies to typed and assigned values.
 - A `double` has about 15 to 17 significant digits. Binary rounding affects decimal amounts. For example, `1.005.toStringAsFixed(2)` returns `"1.00"`.
 - On native platforms, the largest signed 64-bit integer is `2^63 - 1` (about 9.2 quintillion).
+
+You can assign any finite Dart `num`. At magnitudes of `1e21` and above, the controller writes the whole digits of the stored value without exponential notation. For example, `1e21` displays as `1,000,000,000,000,000,000,000` in English. A large `double` may already have lost precision before it reaches the controller.
 
 ### Grouping
 
@@ -265,7 +267,9 @@ The controller repeats one group size from the locale's ICU pattern, usually thr
 
 ### Decimal fraction digits
 
-Keep both limits between 0 and 20, with `minimalFractionDigits` at or below `maximumFractionDigits`. Dart's `toStringAsFixed` supports up to 20 digits. The controller doesn't validate every combination, so invalid limits can cause errors.
+The controller caps both fraction limits at 20 for typing and display. Digits beyond the twentieth are discarded on input, so a value such as `0.000000000000000000001` becomes zero. The getters retain the values you set. Passing `null` restores the locale default.
+
+Negative limits or an effective minimum above the maximum throw `RangeError`. A failed setter leaves the previous settings and amount intact. When raising both limits, raise `maximumFractionDigits` first. When lowering both, lower `minimalFractionDigits` first.
 
 ### Locale and formatting
 
