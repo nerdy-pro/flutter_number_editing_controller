@@ -29,5 +29,17 @@ jobs:
       - run: dart analyze --fatal-infos
       - name: VM tests
         run: flutter test ${{ matrix.sdk == 'stable' && '--coverage' || '' }}
+      - name: Validate library coverage
+        if: matrix.sdk == 'stable'
+        run: |
+          test -s coverage/lcov.info
+          grep -Eq '^SF:lib/.+\.dart$' coverage/lcov.info
+      - name: Upload LCOV report
+        if: matrix.sdk == 'stable'
+        uses: actions/upload-artifact@v7
+        with:
+          name: flutter-stable-coverage
+          path: coverage/lcov.info
+          if-no-files-found: error
       - name: Chrome tests
         run: flutter test --platform chrome
