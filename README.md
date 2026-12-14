@@ -101,6 +101,8 @@ final controller = NumberEditingTextController.decimal(
 
 Choose a currency by its ISO 4217 code. The locale determines where the symbol goes and how many fraction digits you can enter. Changing the code alone may leave the same precision.
 
+With `allowNegative: true`, you can paste either `-$123.45` or `$-123.45` into an English USD field. Both display as `$-123.45` and return `-123.45`. Set `allowNegative: false` to keep the amount positive.
+
 ![Currency formatting demo](https://raw.githubusercontent.com/nerdy-pro/flutter_number_editing_controller/main/img/currency.gif)
 
 ```dart
@@ -120,7 +122,7 @@ All three constructors accept these options. Use `value` to set the initial amou
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `locale` | `String?` | Current `intl` locale | Locale for formatting (e.g. `'en'`, `'de'`, `'ja'`). |
-| `groupSeparator` | `String?` | From locale | Symbol used to group digits (e.g. `,` in `1,000`). |
+| `groupSeparator` | `String?` | From locale | Use `'__'` to display `1__000` or `''` to disable grouping. |
 | `allowNegative` | `bool` | `true` | Whether to allow negative numbers. |
 | `value` | `num?` | `null` | Initial numeric value (constructor only). |
 
@@ -266,8 +268,7 @@ Keep both limits between 0 and 20, with `minimalFractionDigits` at or below `max
 ### Locale and formatting
 
 - Editing runs left to right. Right-to-left input in languages such as Arabic and Hebrew isn't supported.
-- A pasted minus sign before a currency symbol can be lost. For example, `-$123.45` can become positive. For signed imports, validate the original amount and assign it to `controller.number`.
-- Choose distinct, single-character decimal and grouping separators. Identical separators can change the amount when the controller parses the text.
+- Use a single character for the decimal separator. Grouping separators can span multiple characters. If the grouping and decimal separators match and fractions are enabled, the decimal separator takes priority. For example, with `locale: 'en'` and `decimalSeparator: ','`, typing `42,99` gives `42.99` and `1234,56` stays ungrouped. Grouping resumes when the separators differ.
 - The controller has no input length limit. Very long entries can slow down formatting.
 
 ### Runtime option changes

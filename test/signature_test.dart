@@ -218,7 +218,10 @@ void main() {
         );
         expect(controller.text, '\$5,000');
         controller.groupSeparator = '.';
-        expect(controller.text, '\$5.000');
+        expect(controller.text, '\$5000');
+        expect(controller.number, 5000);
+        controller.groupSeparator = ' ';
+        expect(controller.text, '\$5 000');
         expect(controller.number, 5000);
       });
 

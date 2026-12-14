@@ -197,6 +197,12 @@ class ParsedNumberFormat {
         : CurrencySymbolPosition.suffix;
   }
 
+  late final String _prefix = parts
+      .takeWhile((part) => part is StaticPart)
+      .cast<StaticPart>()
+      .map((part) => part.content)
+      .join();
+
   late final String _suffix = parts.reversed
       .takeWhile((part) => part is StaticPart)
       .cast<StaticPart>()
@@ -217,8 +223,45 @@ class ParsedNumberFormat {
     );
   }
 
+  // Move a leading minus into the numeric part before StaticPart can remove
+  // it as an unexpected character. RealPart enforces the negative input policy.
+  TextEditingValue _normalizeSign(TextEditingValue value) {
+    final text = value.text;
+    if (!text.startsWith('-') || _prefix.isEmpty) {
+      return value;
+    }
+
+    // A pasted symbol may omit the locale's non-breaking space or use a
+    // regular space instead. Restore the canonical spacing along with the sign.
+    final symbol = _prefix.trimRight();
+    if (symbol.isEmpty || !text.startsWith(symbol, 1)) {
+      return value;
+    }
+    var end = symbol.length + 1;
+    if (symbol.length < _prefix.length) {
+      while (end < text.length && text[end].trim().isEmpty) {
+        end++;
+      }
+    }
+    if (text.startsWith('-', end)) {
+      end++;
+    }
+    final start = _prefix.length + 1;
+    final normalized = value.replaced(
+      TextRange(start: 0, end: end),
+      '$_prefix-',
+    );
+    final selection = value.selection;
+    if (selection.isCollapsed && selection.extentOffset == 1) {
+      return normalized.copyWith(
+        selection: selection.copyWith(baseOffset: start, extentOffset: start),
+      );
+    }
+    return normalized;
+  }
+
   FormatResult formatValue(TextEditingValue textEditingValue) {
-    var result = textEditingValue;
+    var result = _normalizeSign(textEditingValue);
     var charPosition = 0;
 
     if (result.text.isEmpty) {
