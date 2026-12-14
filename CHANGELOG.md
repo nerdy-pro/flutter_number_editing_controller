@@ -1,3 +1,20 @@
+## 2.1.2
+
+### Changes to check before upgrading
+
+* Decimal input and display now cap both fraction limits at 20. Typing or pasting discards digits beyond the twentieth, even if `maximumFractionDigits` is higher. The getters retain the requested limits.
+* Negative limits or an effective minimum above the maximum now throw `RangeError` at construction or on update. A rejected update leaves the controller unchanged. Raise the maximum first when increasing both limits and lower the minimum first when decreasing them.
+* Assigning NaN or either infinity now clears the field and sets `number` to `null`.
+
+### Fixes
+
+* Respect separate positive and negative currency patterns, including Swiss spacing and Pashto accounting parentheses. Preserve a minus pasted before a currency prefix when negatives are allowed.
+* Clear a leftover currency symbol when the amount is empty and the symbol, position or visibility changes.
+* Give the decimal separator priority over an identical grouping separator when fractions are enabled. Preserve digits and caret position when editing multi-character grouping separators.
+* Display large finite amounts without exponent notation or integer overflow. Handle the smallest native integer when negative input is disabled.
+* Include `allowNegative` in the equality and hash code of the internal integer formatter.
+* Update API and example documentation and exclude generated platform projects and hosted demo images from the package archive.
+
 ## 2.1.1
 
 * Keep the caret before currency suffixes when typing or focusing a field.
