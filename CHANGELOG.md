@@ -1,3 +1,8 @@
+## 2.2.0
+
+* `NumberEditingTextController.currency` now accepts `showCurrencySymbol`. The default is `true`. Set it to `false` to hide the symbol and its spacing.
+* Both currency constructors now accept `useCurrencyFractionDigits`. The default is `false`, preserving the locale pattern's precision. Set it to `true` to use the currency's limit from `intl` (0 digits for JPY, 2 for USD and 3 for KWD). Assigned amounts round for display while `number` retains the original amount. Typing and pasting discard excess fractional digits.
+
 ## 2.1.2
 
 ### Changes to check before upgrading
