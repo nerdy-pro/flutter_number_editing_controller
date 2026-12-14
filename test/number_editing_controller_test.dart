@@ -825,7 +825,7 @@ void main() {
     });
 
     test(
-      'typing minus before leading currency symbol preserves digits',
+      'typing minus before leading currency symbol preserves sign and digits',
       () {
         final controller = NumberEditingTextController.currency(
           currencyName: 'JPY',
@@ -839,13 +839,12 @@ void main() {
         expect(controller.number, 123456);
 
         // Simulate caret at position 0 and typing '-'
-        // The minus is removed by the static part, but digits must be preserved
         controller.value = controller.value.copyWith(
           text: '-¥123,456',
           selection: const TextSelection.collapsed(offset: 1),
         );
-        expect(controller.value.text, '¥123,456');
-        expect(controller.number, 123456);
+        expect(controller.value.text, '¥-123,456');
+        expect(controller.number, -123456);
       },
     );
 
@@ -1162,7 +1161,7 @@ void main() {
         expect(controller.number, 1234567);
       });
 
-      test('same character for group and decimal separator', () {
+      test('matching group and decimal separators disable grouping', () {
         final controller = NumberEditingTextController.currency(
           currencyName: 'USD',
           locale: 'en',
@@ -1170,7 +1169,7 @@ void main() {
           decimalSeparator: '.',
         );
         controller.number = 1234.56;
-        expect(controller.value.text, '\$1.234.56');
+        expect(controller.value.text, '\$1234.56');
         expect(controller.number, 1234.56);
       });
 

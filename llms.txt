@@ -9,7 +9,7 @@
 - [API reference](https://pub.dev/documentation/number_editing_controller/latest/): Use `NumberEditingTextController.integer()` for counts, `.decimal()` for adjustable fraction limits or `.currency()` for money.
 - [Example app](https://github.com/nerdy-pro/flutter_number_editing_controller/tree/main/example/lib/variants): Use `CurrencyEditingController(showCurrencySymbol: false)` with a fixed prefix or suffix. The factory lacks this parameter.
 
-Read `controller.number` as `num?`. Assign a number to update the field or assign `null` to clear it. Use `controller.text` for display. Set `locale` explicitly when matching an app locale. Choose distinct single-character separators and check currency precision for your locale.
+Read `controller.number` as `num?`. Assign a number to update the field or assign `null` to clear it. Use `controller.text` for display. Set `locale` explicitly when matching an app locale. Use a single character for the decimal separator. Grouping accepts strings such as `'__'` and switches off when the same symbol marks fractions. Check currency precision for your locale.
 
 ## Reference
 

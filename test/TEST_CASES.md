@@ -26,7 +26,7 @@ Unicode legend: `NBSP` = `\u00A0` (non-breaking space), `NNBSP` = `\u202F` (narr
 | da | DKK | | | | true | `-500` | `-500NBSPkr` | `-500` |
 | fr | EUR | | | | true | `1234.56` | `1NNBSP234,56NBSP€` | `1234.56` |
 | ru | RUB | | | | true | `500` | `500NBSP₽` | `500` |
-| en | USD | | `.` | `.` | true | `1234.56` | `$1.234.56` | `1234.56` |
+| en | USD | | `.` | `.` | true | `1234.56` | `$1234.56` | `1234.56` |
 | hi | INR | | | | true | `50000` | `₹50,000` | `50000` |
 
 ### User Input (`value =`)
@@ -175,7 +175,7 @@ Unicode legend: `NBSP` = `\u00A0` (non-breaking space), `NNBSP` = `\u202F` (narr
 | Infinity crashes | integer | en | | set `Infinity` | (no crash) | - |
 | Negative infinity crashes | decimal | en | maxFrac: 2 | set `-Infinity` | (no crash) | - |
 | Negative 6+ digits wrong grouping | integer | en | | type `-100000` | `-100,000` | `-100000` |
-| Minus before currency symbol duplicates symbol | currency | en | JPY | type `-¥123,456` | `¥123,456` | `123456` |
+| Minus before currency symbol preserves sign and digits | currency | en | JPY | type `-¥123,456` | `¥-123,456` | `-123456` |
 | Minus before currency symbol (allowNeg: false) | currency | en | JPY, allowNeg: false | type `-¥123,456` | `¥123,456` | `123456` |
 
 ## Mutable Options
@@ -193,7 +193,7 @@ Unicode legend: `NBSP` = `\u00A0` (non-breaking space), `NNBSP` = `\u202F` (narr
 | Type | Locale | Initial Value | New Separator | Expected Text | Expected Number |
 |------|--------|---------------|---------------|---------------|-----------------|
 | integer | en | `1234567` | ` ` | `1 234 567` | `1234567` |
-| currency (USD) | en | `5000` | `.` | `$5.000` | `5000` |
+| currency (USD) | en | `5000` | `.` | `$5000` | `5000` |
 | decimal | en | `12345.67` | ` ` | `12 345.67` | `12345.67` |
 
 ### Allow Negative Change

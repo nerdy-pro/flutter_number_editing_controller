@@ -110,19 +110,17 @@ class RealPart extends NumberFormatPart {
     num number = 0;
 
     while ((position + i) < v.text.length && !finished) {
-      final char = v.text[position + i];
-      final nextChar =
-          v.text.length == position + i + 1 ? null : v.text[position + i + 1];
-      if (g is WithGrouping && char == g.groupingSymbol) {
-        if (i == 0 || nextChar == null || !nextChar.isDigit) {
-          finished = true;
-          continue;
+      final start = position + i;
+      final char = v.text[start];
+      if (g is WithGrouping &&
+          g.groupingSymbol.isNotEmpty &&
+          v.text.startsWith(g.groupingSymbol, start)) {
+        final end = start + g.groupingSymbol.length;
+        if (i == 0 || end == v.text.length || !v.text[end].isDigit) {
+          break;
         }
-        v = v.replaced(
-          TextRange(start: position + i, end: position + i + 1),
-          '',
-        );
-        i--;
+        // The next digit moves to the start of the removed separator.
+        v = v.replaced(TextRange(start: start, end: end), '');
         continue;
       }
       if ('-' == char && i == 0) {
@@ -149,9 +147,8 @@ class RealPart extends NumberFormatPart {
     final numberText = v.text.substring(position, position + i);
     number = numberText == '-' ? 0 : num.parse(numberText);
 
-    if (g is WithGrouping) {
-      final hasMinusSign =
-          v.text[position] == '-' && allowNegative;
+    if (g is WithGrouping && g.groupingSymbol.isNotEmpty) {
+      final hasMinusSign = v.text[position] == '-' && allowNegative;
       final digitLength = hasMinusSign ? i - 1 : i;
       final digitStart = hasMinusSign ? 1 : 0;
       for (var j = 0; j < digitLength; j++) {
@@ -160,7 +157,7 @@ class RealPart extends NumberFormatPart {
             TextRange.collapsed(position + digitStart + digitLength - j),
             g.groupingSymbol,
           );
-          i++;
+          i += g.groupingSymbol.length;
         }
       }
     }

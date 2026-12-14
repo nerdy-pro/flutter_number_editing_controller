@@ -43,9 +43,11 @@ abstract interface class NumberEditingTextController
   /// code does not convert [value] or change the locale's currency pattern.
   /// The pattern determines symbol placement and maximum fraction digits.
   /// Whole amounts have no fraction padding.
+  /// When negatives are allowed, a minus before or after a currency prefix
+  /// is displayed immediately before the digits.
   ///
   /// [decimalSeparator] and [groupSeparator] default to the locale's symbols.
-  /// Use distinct, single-character separators to avoid ambiguous input.
+  /// If the symbols match and fractions are enabled, grouping is disabled.
   /// To hide the symbol, construct [CurrencyEditingController] directly
   /// with `showCurrencySymbol: false`.
   factory NumberEditingTextController.currency({
@@ -71,7 +73,7 @@ abstract interface class NumberEditingTextController
   /// the fraction when it is zero.
   ///
   /// [decimalSeparator] and [groupSeparator] default to the locale's symbols.
-  /// Use distinct, single-character separators to avoid ambiguous input.
+  /// If the symbols match and fractions are enabled, grouping is disabled.
   factory NumberEditingTextController.decimal({
     String? locale,
     int? minimalFractionDigits,
@@ -102,6 +104,7 @@ abstract interface class NumberEditingTextController
 
   /// The grouping override, or `null` for the locale's grouping symbol.
   ///
+  /// A grouping symbol can span multiple characters, such as `__`.
   /// Use `''` to disable grouping.
   ///
   /// Setting this rebuilds the format and reformats the current value.
@@ -205,6 +208,14 @@ mixin _NumberEditingMixin on TextEditingController
 
   @override
   set value(TextEditingValue newValue) {
+    final separator = _groupSeparator;
+    if (newValue.text != text &&
+        separator != null &&
+        separator.length > 1 &&
+        _number != null) {
+      newValue = _removeGroupFragments(newValue, separator);
+    }
+
     // The displayed value may be rounded. Selection and composing changes
     // must not replace the original amount with its displayed approximation.
     if (newValue.text == text) {
@@ -231,6 +242,60 @@ mixin _NumberEditingMixin on TextEditingController
     _number = result.number;
     _padding = result.padding;
     super.value = result.value;
+  }
+
+  // Backspacing inside a separator or deleting a whole group can leave
+  // fragments on either side of the edit. Remove only separators from the
+  // previous display, never guessed fragments from a paste.
+  TextEditingValue _removeGroupFragments(TextEditingValue next, String symbol) {
+    final caret = next.selection;
+    if (!selection.isValid || !caret.isValid || !caret.isCollapsed) {
+      return next;
+    }
+    final left = selection.start.clamp(0, caret.start);
+    final right =
+        (text.length - selection.end).clamp(0, next.text.length - caret.end);
+    if (!next.text.startsWith(text.substring(0, left)) ||
+        !next.text.endsWith(text.substring(text.length - right))) {
+      return next;
+    }
+
+    final end = text.length - right;
+    // Remove the right fragment first so the left offsets stay valid.
+    final from = (left - symbol.length).clamp(0, left);
+    var leftStart = left;
+    for (final match in symbol.allMatches(text, from)) {
+      if (match.start > end) {
+        break;
+      }
+      if (match.start == 0 || match.end == text.length) {
+        continue;
+      }
+      // Deleting just the separator must move past it. Otherwise each
+      // backspace restores the same grouping and traps the caret.
+      if (match.start <= left &&
+          end <= match.end &&
+          left < end &&
+          next.text.length == left + right) {
+        final offset = caret.start < selection.start ? match.start : match.end;
+        return value.copyWith(
+          selection: TextSelection.collapsed(offset: offset),
+          composing: TextRange.empty,
+        );
+      }
+      if (match.start <= end && end < match.end) {
+        next = next.replaced(
+          TextRange(start: caret.end, end: caret.end + match.end - end),
+          '',
+        );
+      }
+      if (match.start < left && left <= match.end) {
+        leftStart = match.start;
+      }
+    }
+    return leftStart == left
+        ? next
+        : next.replaced(TextRange(start: leftStart, end: left), '');
   }
 
   void _rebuildFormat() {

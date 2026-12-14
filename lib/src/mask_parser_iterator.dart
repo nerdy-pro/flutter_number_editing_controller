@@ -25,6 +25,10 @@ extension NumberFormatPartExt on String {
     final result = <NumberFormatPart>[];
 
     final hasDecimalPart = maxDecimalPart != 0;
+    // A grouping separator is stripped on input. Give the decimal separator
+    // precedence so a collision cannot turn 42.99 into 4299.
+    final useGrouping = groupSeparatorSign.isNotEmpty &&
+        (!hasDecimalPart || groupSeparatorSign != decimalSeparatorSign);
 
     var passedDecimalSeparator = false;
     for (final c in chunks) {
@@ -43,7 +47,7 @@ extension NumberFormatPartExt on String {
         }
         if (!passedDecimalSeparator) {
           final content = c.content;
-          if (content.contains(',') && groupSeparatorSign.isNotEmpty) {
+          if (content.contains(',') && useGrouping) {
             final grouping = content.split(',').last.length;
             result.add(
               RealPart(
