@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:number_editing_controller/src/parsed_number_format.dart';
 
 /// A [TextEditingController] that automatically formats user input as
@@ -14,7 +14,7 @@ import 'package:number_editing_controller/src/parsed_number_format.dart';
 /// - [DecimalEditingController]
 /// - [IntegerEditingController]
 ///
-/// The formatted text is displayed in the [TextField], while the underlying
+/// The formatted text is displayed in the `TextField`, while the underlying
 /// numeric value can be accessed via the [number] property.
 ///
 /// Formatting options such as [locale], [groupSeparator], and [allowNegative]

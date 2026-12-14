@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:number_editing_controller/src/grouping.dart';
 
 /// The result of formatting a single [NumberFormatPart].
