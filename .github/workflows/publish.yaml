@@ -3,10 +3,29 @@ name: Publish
 on:
   push:
     tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+*'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tool/check_release.sh "$GITHUB_REF_NAME"
+      - name: Require a reviewer on the public repository's pub.dev environment
+        run: |
+          curl -fsSL "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/environments/pub.dev" |
+            jq -e 'any(.protection_rules[]; .type == "required_reviewers" and (.reviewers | length > 0))'
+  checks:
+    needs: verify
+    uses: ./.github/workflows/checks.yml
+  archive:
+    needs: verify
+    uses: ./.github/workflows/publish-dry-run.yaml
   publish:
+    needs: [checks, archive]
     permissions:
       id-token: write
     uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
