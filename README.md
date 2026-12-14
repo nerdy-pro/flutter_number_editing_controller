@@ -157,6 +157,7 @@ Use these options with `DecimalEditingController` or `NumberEditingTextControlle
 ## Changing options at runtime
 
 When a user picks a different currency or locale, update the existing controller. It reformats the stored amount without converting between currencies.
+If you delete all the digits and then change the currency symbol or its placement, the controller clears the old symbol. The next digit uses the new format.
 
 ```dart
 final controller = CurrencyEditingController(
@@ -240,6 +241,7 @@ The symbol stays in place while the user types. You can style it separately from
 |--------|------|-------|-----------|
 | `en` | Currency (USD) | `1234.56` | `$1,234.56` |
 | `de` | Currency (EUR) | `1234.56` | `1.234,56 €` |
+| `nl` | Currency (EUR) | `-1234.56` | `€ -1.234,56` |
 | `fr` | Currency (EUR) | `1234.56` | `1 234,56 €` |
 | `ja` | Currency (JPY) | `1500` | `¥1,500` |
 | `ru` | Currency (RUB) | `500` | `500 ₽` |
