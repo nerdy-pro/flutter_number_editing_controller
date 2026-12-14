@@ -23,8 +23,11 @@ class FormatResult {
   /// The numeric value extracted from the input, or `null` if empty or invalid.
   final num? number;
 
+  /// Display-only characters appended after the user's last digit.
+  final String padding;
+
   /// Creates a [FormatResult] with the given [value] and [number].
-  FormatResult(this.value, this.number);
+  FormatResult(this.value, this.number, {this.padding = ''});
 
   @override
   String toString() {
@@ -37,10 +40,11 @@ class FormatResult {
       other is FormatResult &&
           runtimeType == other.runtimeType &&
           value == other.value &&
-          number == other.number;
+          number == other.number &&
+          padding == other.padding;
 
   @override
-  int get hashCode => value.hashCode ^ number.hashCode;
+  int get hashCode => Object.hash(value, number, padding);
 }
 
 /// Parses and formats numbers according to locale-aware ICU number format patterns.
@@ -193,6 +197,26 @@ class ParsedNumberFormat {
         : CurrencySymbolPosition.suffix;
   }
 
+  late final String _suffix = parts.reversed
+      .takeWhile((part) => part is StaticPart)
+      .cast<StaticPart>()
+      .fold<String>('', (suffix, part) => part.content + suffix);
+
+  /// Keep a collapsed caret inside the amount, including on initial focus.
+  TextEditingValue constrainCaret(TextEditingValue value) {
+    final selection = value.selection;
+    final end = value.text.length - _suffix.length;
+    if (_suffix.isEmpty ||
+        !selection.isCollapsed ||
+        selection.extentOffset <= end ||
+        !value.text.endsWith(_suffix)) {
+      return value;
+    }
+    return value.copyWith(
+      selection: selection.copyWith(baseOffset: end, extentOffset: end),
+    );
+  }
+
   FormatResult formatValue(TextEditingValue textEditingValue) {
     var result = textEditingValue;
     var charPosition = 0;
@@ -203,6 +227,7 @@ class ParsedNumberFormat {
 
     num number = 0;
     var isNegative = false;
+    var padding = '';
 
     for (final part in parts) {
       final partResult = part.format(result, charPosition);
@@ -227,8 +252,14 @@ class ParsedNumberFormat {
         }
       } else if (part is RealPart) {
         return FormatResult(result, null);
-      } else if (part is DecimalPart) {
-        // do nothing
+      }
+      if (part is DecimalPart && part.minLength > 0) {
+        final length = partResult.offset;
+        if (length == 0) {
+          padding = part.decimalSeparator + '0' * part.minLength;
+        } else if (length <= part.minLength) {
+          padding = '0' * (part.minLength + 1 - length);
+        }
       }
     }
     if (charPosition != result.text.length) {
@@ -238,13 +269,26 @@ class ParsedNumberFormat {
       );
     }
 
-    return FormatResult(result, number);
+    result = constrainCaret(result);
+
+    // Pad only after parsing so the caret stays at the end of the input.
+    if (padding.isNotEmpty) {
+      result = result.copyWith(text: result.text + padding);
+    }
+    return FormatResult(result, number, padding: padding);
   }
 
   String formatString(num value) {
     if (value is double && (value.isNaN || value.isInfinite)) {
       return '';
     }
+    // Round once before grouping so a carry changes the whole part too.
+    // Keep integers exact even beyond double's precision.
+    final decimal = parts.whereType<DecimalPart>().firstOrNull;
+    final precision = decimal?.maxLength.clamp(0, 20) ?? 0;
+    final fixed = precision > 0 && value is double && value.abs() < 1e21
+        ? value.abs().toStringAsFixed(precision).split('.')
+        : [value.abs().toInt().toString()];
     final result = StringBuffer();
 
     for (final part in parts) {
@@ -256,7 +300,7 @@ class ParsedNumberFormat {
         if (value < 0 && _allowNegative) {
           result.write('-');
         }
-        final stringValue = value.abs().toInt().toString();
+        final stringValue = fixed.first;
         final grouping = part.grouping;
         if (grouping is NoGrouping) {
           result.write(stringValue);
@@ -278,7 +322,7 @@ class ParsedNumberFormat {
         final min = part.minLength;
         final max = part.maxLength.clamp(0, 20);
 
-        final stringValue = value.toStringAsFixed(max).split('.').last;
+        final stringValue = fixed.length == 2 ? fixed.last : '0' * max;
         final hasSignificantDigits =
             stringValue.characters.any((e) => e != '0');
         if (min == 0 && !hasSignificantDigits) {
