@@ -27,6 +27,9 @@ jobs:
       - run: flutter pub get
       - run: flutter pub get --directory example
       - run: dart analyze --fatal-infos
+      - name: Example widget tests
+        working-directory: example
+        run: flutter test
       - name: VM tests
         run: flutter test ${{ matrix.sdk == 'stable' && '--coverage' || '' }}
       - name: Validate library coverage
