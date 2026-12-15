@@ -1,11 +1,32 @@
 import 'material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:intl/number_symbols_data.dart';
 import 'package:number_editing_controller/number_editing_controller.dart';
 
 const _space = '\u00a0';
 
 void main() {
+  test('an omitted currency follows the active and explicit locales', () {
+    Intl.withLocale('en_US', () {
+      final field = CurrencyEditingController(value: 1234.56);
+      addTearDown(field.dispose);
+
+      void check(String locale) {
+        final format = NumberFormat.simpleCurrency(locale: locale);
+        expect(field.resolvedCurrencySymbol, format.currencySymbol);
+        expect(field.text, format.format(1234.56));
+        expect(field.number, 1234.56);
+      }
+
+      check('en_US');
+      field.locale = 'de-de';
+      check('de_DE');
+      field.locale = null;
+      check('en_US');
+    });
+  });
+
   // Pin the symbol so these expectations isolate locale pattern differences.
   for (final (locale, digits, positive, negative) in [
     ('nl', '123,25', '€${_space}123,25', '€$_space-123,25'),

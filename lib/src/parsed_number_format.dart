@@ -65,7 +65,7 @@ class ParsedNumberFormat {
     bool showCurrencySymbol = true,
     bool useCurrencyFractionDigits = false,
   }) {
-    final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists)!;
+    final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists);
     final symbols = numberFormatSymbols[currentLocale] as NumberSymbols;
     final pattern = symbols.CURRENCY_PATTERN;
 
@@ -92,7 +92,7 @@ class ParsedNumberFormat {
     String? groupSeparator,
     bool allowNegative = true,
   }) {
-    final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists)!;
+    final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists);
     final symbols = numberFormatSymbols[currentLocale] as NumberSymbols;
     final pattern = symbols.DECIMAL_PATTERN;
 
@@ -113,7 +113,7 @@ class ParsedNumberFormat {
     String? groupSeparator,
     bool allowNegative = true,
   }) {
-    final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists)!;
+    final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists);
     final symbols = numberFormatSymbols[currentLocale] as NumberSymbols;
     final pattern = symbols.DECIMAL_PATTERN;
 
@@ -195,7 +195,7 @@ class ParsedNumberFormat {
     if (currencySymbol != null) {
       return currencySymbol;
     }
-    final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists)!;
+    final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists);
     final symbols = numberFormatSymbols[currentLocale] as NumberSymbols;
     final currencyCode = currencyName ?? symbols.DEF_CURRENCY_CODE;
     final format = NumberFormat(symbols.CURRENCY_PATTERN);
@@ -205,7 +205,7 @@ class ParsedNumberFormat {
   /// Determines whether the currency symbol is a prefix or suffix
   /// for the given locale.
   static CurrencySymbolPosition symbolPosition({String? locale}) {
-    final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists)!;
+    final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists);
     final symbols = numberFormatSymbols[currentLocale] as NumberSymbols;
     final pattern = symbols.CURRENCY_PATTERN;
     // In ICU patterns, \u00A4 is the currency placeholder.
@@ -517,10 +517,8 @@ class ParsedNumberFormat {
   }
 }
 
-String? _verifiedLocale(String? newLocale, bool Function(String) localeExists) {
-  if (newLocale == null) {
-    return _verifiedLocale(Intl.getCurrentLocale(), localeExists);
-  }
+String _verifiedLocale(String? locale, bool Function(String) localeExists) {
+  final newLocale = locale ?? Intl.getCurrentLocale();
   if (localeExists(newLocale)) {
     return newLocale;
   }
@@ -537,10 +535,7 @@ String? _verifiedLocale(String? newLocale, bool Function(String) localeExists) {
   return newLocale;
 }
 
-String _canonicalizedLocale(String? aLocale) {
-  if (aLocale == null) {
-    return Intl.getCurrentLocale();
-  }
+String _canonicalizedLocale(String aLocale) {
   if (aLocale == 'C') {
     return 'en_ISO';
   }

@@ -4,7 +4,7 @@ import 'package:number_editing_controller/number_editing_controller.dart';
 
 void main() {
   for (final allowNegative in [true, false]) {
-    for (final paste in [r'-$123.45', r'$-123.45']) {
+    for (final paste in [r'-$123.45', r'$-123.45', r'-$-123.45']) {
       test('paste $paste with allowNegative = $allowNegative', () {
         final field = NumberEditingTextController.currency(
           locale: 'en',
@@ -47,6 +47,52 @@ void main() {
       expect(field.value.composing, const TextRange(start: 8, end: 10));
     });
   }
+
+  test('removing a stray prefix character shifts the composing digits', () {
+    final field = NumberEditingTextController.currency(
+      locale: 'en',
+      currencySymbol: 'USD',
+    );
+    addTearDown(field.dispose);
+    field.value = const TextEditingValue(
+      text: 'xUSD12.34',
+      selection: TextSelection.collapsed(offset: 6),
+      composing: TextRange(start: 4, end: 6),
+    );
+    expect(field.text, 'USD12.34');
+    expect(field.number, 12.34);
+    expect(field.selection, const TextSelection.collapsed(offset: 5));
+    expect(field.value.composing, const TextRange(start: 3, end: 5));
+  });
+
+  testWidgets('a stray character before a prefix keeps the amount and caret',
+      (tester) async {
+    final field = NumberEditingTextController.currency(
+      locale: 'en',
+      currencySymbol: 'USD',
+      value: 12.34,
+    );
+    addTearDown(field.dispose);
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: TextField(controller: field))),
+    );
+    await tester.showKeyboard(find.byType(TextField));
+    field.selection = const TextSelection.collapsed(offset: 0);
+    await tester.pump();
+
+    final caret = field.selection.extentOffset;
+    tester.testTextInput.updateEditingValue(
+      TextEditingValue(
+        text: field.text.replaceRange(caret, caret, 'x'),
+        selection: TextSelection.collapsed(offset: caret + 1),
+      ),
+    );
+    await tester.pump();
+    expect(field.text, 'USD12.34');
+    expect(field.number, 12.34);
+    expect(field.selection, const TextSelection.collapsed(offset: 0));
+    expect(field.value.composing, TextRange.empty);
+  });
 
   test('a negative fraction keeps its sign before a custom prefix', () {
     final field = NumberEditingTextController.currency(
