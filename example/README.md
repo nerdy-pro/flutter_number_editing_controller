@@ -12,6 +12,18 @@ Try the same amount in the Currency, Integer and Decimal tabs. Switch to
 Prefix/Suffix to see how a fixed currency symbol works with editable digits.
 The controllers and fields for each tab live in `lib/variants/`.
 
+## Compare currency precision
+
+In **Currency**, tap **Try 12.6789** and turn on **Currency precision**.
+Turn off **Show symbol** to compare the digits alone. Switch between JPY
+(`13`), USD (`12.68`) and KWD (`12.679`). The stored number stays
+`12.6789` because changing currencies only reformats the amount.
+
+Now clear the field and type `12.6789` with KWD selected. The field stores
+`12.678` because typing discards digits beyond the currency's limit.
+Turn off **Currency precision** to return to the English pattern's two-digit
+limit. Run `flutter test` from `example/` to check the demo.
+
 ## Android
 
 Use stable Flutter with the Android SDK and JDK 17 or 21. From `example/`,
