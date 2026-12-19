@@ -62,6 +62,7 @@ class ParsedNumberFormat {
     String? decimalSeparator,
     String? groupSeparator,
     bool allowNegative = true,
+    bool useLocaleGrouping = false,
     bool showCurrencySymbol = true,
     bool useCurrencyFractionDigits = false,
   }) {
@@ -80,6 +81,7 @@ class ParsedNumberFormat {
       decimalSeparator: decimalSeparator,
       groupSeparator: groupSeparator,
       allowNegative: allowNegative,
+      useLocaleGrouping: useLocaleGrouping,
       showCurrencySymbol: showCurrencySymbol,
     );
   }
@@ -91,6 +93,7 @@ class ParsedNumberFormat {
     String? decimalSeparator,
     String? groupSeparator,
     bool allowNegative = true,
+    bool useLocaleGrouping = false,
   }) {
     final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists);
     final symbols = numberFormatSymbols[currentLocale] as NumberSymbols;
@@ -105,6 +108,7 @@ class ParsedNumberFormat {
       decimalSeparator: decimalSeparator,
       groupSeparator: groupSeparator,
       allowNegative: allowNegative,
+      useLocaleGrouping: useLocaleGrouping,
     );
   }
 
@@ -112,6 +116,7 @@ class ParsedNumberFormat {
     String? locale,
     String? groupSeparator,
     bool allowNegative = true,
+    bool useLocaleGrouping = false,
   }) {
     final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists);
     final symbols = numberFormatSymbols[currentLocale] as NumberSymbols;
@@ -126,6 +131,7 @@ class ParsedNumberFormat {
       decimalSeparator: symbols.DECIMAL_SEP,
       groupSeparator: groupSeparator,
       allowNegative: allowNegative,
+      useLocaleGrouping: useLocaleGrouping,
     );
   }
 
@@ -140,6 +146,7 @@ class ParsedNumberFormat {
     String? decimalSeparator,
     String? groupSeparator,
     required bool allowNegative,
+    required bool useLocaleGrouping,
     bool showCurrencySymbol = true,
     bool useCurrencyFractionDigits = false,
   }) {
@@ -166,6 +173,7 @@ class ParsedNumberFormat {
           decimalSeparatorSign: decimalSeparator ?? symbols.DECIMAL_SEP,
           groupSeparatorSign: groupSeparator ?? symbols.GROUP_SEP,
           allowNegative: allowNegative,
+          useLocaleGrouping: useLocaleGrouping,
         );
 
     final patterns = mask.split(';');

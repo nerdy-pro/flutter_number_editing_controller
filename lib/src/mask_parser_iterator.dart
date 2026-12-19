@@ -7,6 +7,7 @@ extension NumberFormatPartExt on String {
     required int minDecimalPart,
     required int maxDecimalPart,
     bool keepDecimalBoundary = false,
+    bool useLocaleGrouping = false,
     required String currencySign,
     required String decimalSeparatorSign,
     required String groupSeparatorSign,
@@ -49,13 +50,16 @@ extension NumberFormatPartExt on String {
         if (!passedDecimalSeparator) {
           final content = c.content;
           if (content.contains(',') && useGrouping) {
-            final grouping = content.split(',').last.length;
-            result.add(
-              RealPart(
-                WithGrouping(grouping, groupSeparatorSign),
-                allowNegative,
-              ),
+            final groups = content.split(',');
+            // Only the last two commas set ICU intervals, e.g. #,##,##0.
+            final grouping = WithGrouping(
+              groups.last.length,
+              groupSeparatorSign,
+              secondaryGroupSize: useLocaleGrouping && groups.length >= 3
+                  ? groups[groups.length - 2].length
+                  : null,
             );
+            result.add(RealPart(grouping, allowNegative));
           } else {
             result.add(
               RealPart(NoGrouping(), allowNegative),
