@@ -1,20 +1,25 @@
 /// Configuration for how digits are grouped in formatted numbers.
 abstract class Grouping {}
 
-/// Groups digits using a separator symbol at a fixed interval.
+/// Groups whole-number digits from right to left.
 class WithGrouping extends Grouping {
-  /// The number of digits per group.
+  /// The number of digits in the rightmost group.
   final int groupSize;
+
+  /// The repeating interval to the left of the rightmost group.
+  final int secondaryGroupSize;
 
   /// The symbol used to separate groups (e.g. ',' or ' ').
   final String groupingSymbol;
 
-  /// Creates a grouping with the given [groupSize] and [groupingSymbol].
-  WithGrouping(this.groupSize, this.groupingSymbol);
+  /// Repeats [groupSize] unless a [secondaryGroupSize] is supplied.
+  WithGrouping(this.groupSize, this.groupingSymbol, {int? secondaryGroupSize})
+      : secondaryGroupSize = secondaryGroupSize ?? groupSize;
 
   @override
   String toString() {
-    return 'WithGrouping{groupSize: $groupSize, groupingSymbol: $groupingSymbol}';
+    return 'WithGrouping{groupSize: $groupSize, '
+        'secondaryGroupSize: $secondaryGroupSize, groupingSymbol: $groupingSymbol}';
   }
 
   @override
@@ -23,10 +28,12 @@ class WithGrouping extends Grouping {
       other is WithGrouping &&
           runtimeType == other.runtimeType &&
           groupSize == other.groupSize &&
+          secondaryGroupSize == other.secondaryGroupSize &&
           groupingSymbol == other.groupingSymbol;
 
   @override
-  int get hashCode => groupSize.hashCode ^ groupingSymbol.hashCode;
+  int get hashCode =>
+      Object.hash(groupSize, secondaryGroupSize, groupingSymbol);
 }
 
 /// No digit grouping applied.
