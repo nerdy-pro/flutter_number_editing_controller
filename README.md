@@ -13,11 +13,15 @@ the field can show `$1,234.56` while `controller.number` returns `1234.56`.
 ## Installation
 
 ```shell
-flutter pub add "number_editing_controller:^2.2.0"
+flutter pub add "number_editing_controller:^3.0.0"
 ```
 
 Requires Flutter 3.19.0 or later and Dart 3.3.0 or later in the Dart 3 series.
 If you target Flutter 3.19.0, make sure your dependency constraints allow `intl` 0.20.2.
+
+**Upgrading from 2.2.0?** Version 3.0.0 changes the default grouping in
+locales such as `en_IN`. See [Grouping](#grouping) if your app depends on
+the previous display text or caret offsets.
 
 ## Quick start
 
@@ -290,15 +294,14 @@ controllers use its currency pattern even when the symbol is hidden. These
 patterns can differ within one locale. For example, Marathi (`mr`) uses lakh
 and crore grouping for decimals and groups of three for currency.
 
-**Upgrading from 2.2.0.** Locale grouping is now on by default. In `en_IN`,
-`123456789` displays as `12,34,56,789`. If your app relies on the earlier text
-or caret offsets, pass `useLocaleGrouping: false` to keep `123,456,789`.
+Locale grouping is on by default in 3.0.0. In `en_IN`, `123456789` displays
+as `12,34,56,789`. Pass `useLocaleGrouping: false` to keep the 2.2.0
+format (`123,456,789`). Both modes store the same number.
 The flag is set at construction. To switch modes, create a controller with
 the old controller's `number` as its `value`, as the Integer demo does.
 
 A custom separator changes the symbol and keeps the group sizes. An empty
-separator disables grouping. Run this example in a Flutter app using the
-repository version of the package (2.2.0 lacks this option).
+separator disables grouping. Try this in a Flutter app with version 3.0.0.
 
 ```dart
 import 'package:number_editing_controller/number_editing_controller.dart';
