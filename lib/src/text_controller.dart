@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:number_editing_controller/src/parsed_number_format.dart';
+import 'package:number_editing_controller/src/parts.dart' show DigitCheck;
 
 /// A [TextEditingController] that formats numbers as the user types.
 ///
@@ -113,7 +114,9 @@ abstract interface class NumberEditingTextController
   /// The grouping override, or `null` for the locale's grouping symbol.
   ///
   /// A grouping symbol can span multiple characters, such as `__`.
-  /// Use `''` to disable grouping.
+  /// Use `''` to disable grouping. Backspacing over a separator moves the
+  /// caret past it without changing the amount. Deleting a group keeps
+  /// the surrounding digits, so deleting `234` from `1,234,567` leaves `1,567`.
   ///
   /// Setting this rebuilds the format and reformats the current value.
   String? get groupSeparator;
@@ -225,11 +228,8 @@ mixin _NumberEditingMixin on TextEditingController
 
   @override
   set value(TextEditingValue newValue) {
-    final separator = _groupSeparator;
-    if (newValue.text != text &&
-        separator != null &&
-        separator.length > 1 &&
-        _number != null) {
+    final separator = _format.groupSeparator;
+    if (newValue.text != text && separator != null && _number != null) {
       newValue = _removeGroupFragments(newValue, separator);
     }
 
@@ -285,7 +285,11 @@ mixin _NumberEditingMixin on TextEditingController
       if (match.start > end) {
         break;
       }
-      if (match.start == 0 || match.end == text.length) {
+      // The same space can separate a currency symbol from the amount.
+      if (match.start == 0 ||
+          match.end == text.length ||
+          !text[match.start - 1].isDigit ||
+          !text[match.end].isDigit) {
         continue;
       }
       // Deleting just the separator must move past it. Otherwise each

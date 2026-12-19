@@ -245,7 +245,7 @@ class DecimalPart extends NumberFormatPart {
       minLength.hashCode ^ maxLength.hashCode ^ decimalSeparator.hashCode;
 }
 
-extension on String {
+extension DigitCheck on String {
   bool get isDigit {
     final codeUnit = codeUnitAt(0);
     return length == 1 &&
