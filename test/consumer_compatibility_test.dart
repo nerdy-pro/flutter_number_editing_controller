@@ -2,6 +2,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:number_editing_controller/number_editing_controller.dart';
 
+// Consumer callbacks can depend on the named options shared in 2.2.0.
+typedef _ControllerBuilder = NumberEditingTextController Function({
+  String? locale,
+  num? value,
+  String? groupSeparator,
+  bool allowNegative,
+});
+
 class QuantityController extends IntegerEditingController {
   QuantityController() : super(locale: 'en');
 }
@@ -23,6 +31,27 @@ class CustomController extends TextEditingController
 }
 
 void main() {
+  test('factory and concrete tear-offs fit existing constructor callbacks', () {
+    for (final create in <_ControllerBuilder>[
+      NumberEditingTextController.integer,
+      IntegerEditingController.new,
+      NumberEditingTextController.decimal,
+      DecimalEditingController.new,
+      NumberEditingTextController.currency,
+      CurrencyEditingController.new,
+    ]) {
+      final controller = create(
+        locale: 'en_IN',
+        value: -123456789,
+        groupSeparator: '_',
+        allowNegative: false,
+      );
+      addTearDown(controller.dispose);
+      expect(controller.text, endsWith('123_456_789'));
+      expect(controller.number, 123456789);
+    }
+  });
+
   test('consumer subclasses and implementations share the factory API', () {
     final controllers = <NumberEditingTextController>[
       QuantityController(),

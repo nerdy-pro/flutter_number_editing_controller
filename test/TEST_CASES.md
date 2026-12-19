@@ -227,3 +227,34 @@ Unicode legend: `NBSP` = `\u00A0` (non-breaking space), `NNBSP` = `\u202F` (narr
 |-------|---------------|--------------------------|
 | locale: en -> de, separator: -> ` ` | `1000000` | `1.000.000` -> `1 000 000` |
 | separator: -> `.`, allowNeg: -> false | `-5000` | `-5.000` -> `5.000` |
+
+## Locale grouping (planned for 2.3.0)
+
+The integer, decimal and currency factories and their concrete constructors
+will accept an optional named `bool useLocaleGrouping`. Omitting it or passing
+`false` keeps the 2.2.0 behavior in `locale_grouping_test.dart`. Keep the
+setting private so existing implementations need no new members.
+
+With `true`, read the whole-number part of the locale's decimal pattern for
+integers and decimals, and its currency pattern for currency. Count from the
+right. In `#,##,##0`, take three digits first, then two at a time. In `#,##0`,
+repeat groups of three. Check the patterns separately even in one locale.
+For example, `mr` uses the first pattern for decimals and the second for
+currency in `intl` 0.20.2 and 0.20.3.
+
+| Controller and options | Locale | Number | Omitted or false | True |
+| --- | --- | --- | --- | --- |
+| Integer | en_IN | `123456789` | `123,456,789` | `12,34,56,789` |
+| Decimal | en_IN | `-1234567.5` | `-1,234,567.5` | `-12,34,567.5` |
+| Decimal | en_US | `-1234567.5` | `-1,234,567.5` | `-1,234,567.5` |
+| Decimal | de | `-1234567.5` | `-1.234.567,5` | `-1.234.567,5` |
+| Currency, symbol `₹` | en_IN | `1234567.5` | `₹1,234,567.5` | `₹12,34,567.5` |
+| Integer, group separator `__` | en_IN | `1234567` | `1__234__567` | `12__34__567` |
+| Integer, group separator `''` | en_IN | `1234567` | `1234567` | `1234567` |
+| Decimal, both separators `.` | en_IN | `1234567.5` | `1234567.5` | `1234567.5` |
+
+Check assignment and pasting ungrouped text separately. For the decimal rows,
+switch one controller from `en_IN` to `en_US`, then `de`, then back to `en_IN`.
+Each change must preserve the option and `number`. In a real field, type from
+`12,345` to `1,23,456` with the option enabled, then backspace to `12,345`.
+Check the parsed value, caret and composing range after each edit.
