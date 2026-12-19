@@ -49,6 +49,25 @@ void main() {
     });
   }
 
+  test('a rounding carry preserves the assigned amount across locales', () {
+    final field = NumberEditingTextController.decimal(
+      locale: 'en_IN',
+      maximumFractionDigits: 2,
+    );
+    addTearDown(field.dispose);
+    field.number = 99999.999;
+    expect(field.text, '100,000');
+    expect(field.number, 99999.999);
+
+    field.locale = 'de';
+    expect(field.text, '100.000');
+    expect(field.number, 99999.999);
+
+    field.locale = 'en_IN';
+    expect(field.text, '100,000');
+    expect(field.number, 99999.999);
+  });
+
   test('locale changes preserve the amount and default group size', () {
     final field = NumberEditingTextController.decimal(
       locale: 'en_IN',
