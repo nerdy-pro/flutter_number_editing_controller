@@ -42,20 +42,20 @@ void main() {
     );
   });
 
-  test('en_IN uses uniform grouping until each format opts in', () {
+  test('en_IN follows the locale unless uniform grouping is requested', () {
     for (final format in [
       ParsedNumberFormat.integer(locale: 'en_IN'),
       ParsedNumberFormat.decimal(locale: 'en_IN'),
       ParsedNumberFormat.currency(locale: 'en_IN'),
     ]) {
-      expect(_grouping(format.parts), uniform);
+      expect(_grouping(format.parts), mixed);
     }
     for (final format in [
-      ParsedNumberFormat.integer(locale: 'en_IN', useLocaleGrouping: true),
-      ParsedNumberFormat.decimal(locale: 'en_IN', useLocaleGrouping: true),
-      ParsedNumberFormat.currency(locale: 'en_IN', useLocaleGrouping: true),
+      ParsedNumberFormat.integer(locale: 'en_IN', useLocaleGrouping: false),
+      ParsedNumberFormat.decimal(locale: 'en_IN', useLocaleGrouping: false),
+      ParsedNumberFormat.currency(locale: 'en_IN', useLocaleGrouping: false),
     ]) {
-      expect(_grouping(format.parts), mixed);
+      expect(_grouping(format.parts), uniform);
     }
   });
 

@@ -228,12 +228,11 @@ Unicode legend: `NBSP` = `\u00A0` (non-breaking space), `NNBSP` = `\u202F` (narr
 | locale: en -> de, separator: -> ` ` | `1000000` | `1.000.000` -> `1 000 000` |
 | separator: -> `.`, allowNeg: -> false | `-5000` | `-5.000` -> `5.000` |
 
-## Locale grouping (planned for 2.3.0)
+## Locale grouping
 
 The integer, decimal and currency factories and their concrete constructors
-will accept an optional named `bool useLocaleGrouping`. Omitting it or passing
-`false` keeps the 2.2.0 behavior in `locale_grouping_test.dart`. Keep the
-setting private so existing implementations need no new members.
+accept an optional named `bool useLocaleGrouping`. It defaults to `true`.
+Pass `false` to keep the 2.2.0 grouping behavior.
 
 With `true`, read the whole-number part of the locale's decimal pattern for
 integers and decimals, and its currency pattern for currency. Count from the
@@ -242,7 +241,7 @@ repeat groups of three. Check the patterns separately even in one locale.
 For example, `mr` uses the first pattern for decimals and the second for
 currency in `intl` 0.20.2 and 0.20.3.
 
-| Controller and options | Locale | Number | Omitted or false | True |
+| Controller and options | Locale | Number | False | Omitted or true |
 | --- | --- | --- | --- | --- |
 | Integer | en_IN | `123456789` | `123,456,789` | `12,34,56,789` |
 | Decimal | en_IN | `-1234567.5` | `-1,234,567.5` | `-12,34,567.5` |

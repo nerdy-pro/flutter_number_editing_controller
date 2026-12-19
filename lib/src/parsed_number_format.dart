@@ -62,7 +62,7 @@ class ParsedNumberFormat {
     String? decimalSeparator,
     String? groupSeparator,
     bool allowNegative = true,
-    bool useLocaleGrouping = false,
+    bool useLocaleGrouping = true,
     bool showCurrencySymbol = true,
     bool useCurrencyFractionDigits = false,
   }) {
@@ -93,7 +93,7 @@ class ParsedNumberFormat {
     String? decimalSeparator,
     String? groupSeparator,
     bool allowNegative = true,
-    bool useLocaleGrouping = false,
+    bool useLocaleGrouping = true,
   }) {
     final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists);
     final symbols = numberFormatSymbols[currentLocale] as NumberSymbols;
@@ -116,7 +116,7 @@ class ParsedNumberFormat {
     String? locale,
     String? groupSeparator,
     bool allowNegative = true,
-    bool useLocaleGrouping = false,
+    bool useLocaleGrouping = true,
   }) {
     final currentLocale = _verifiedLocale(locale, NumberFormat.localeExists);
     final symbols = numberFormatSymbols[currentLocale] as NumberSymbols;

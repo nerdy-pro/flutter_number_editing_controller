@@ -71,8 +71,9 @@ void main() {
     });
   }
 
-  test('uniform grouping remains the default in en_IN', () {
-    final standard = ParsedNumberFormat.integer(locale: 'en_IN');
+  test('en_IN can still repeat groups of three', () {
+    final standard =
+        ParsedNumberFormat.integer(locale: 'en_IN', useLocaleGrouping: false);
     expect(standard.formatString(123456789), '123,456,789');
     expect(integer.formatString(123456789), '12,34,56,789');
   });

@@ -141,6 +141,7 @@ All three constructors accept these options. Use `value` to set the initial amou
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `locale` | `String?` | Current `intl` locale | Locale for formatting (e.g. `'en'`, `'de'`, `'ja'`). |
+| `useLocaleGrouping` | `bool` | `true` | Follow the locale's grouping pattern. Set to `false` to repeat the rightmost group size. |
 | `groupSeparator` | `String?` | From locale | Use `'__'` to display `1__000` or `''` to disable grouping. |
 | `allowNegative` | `bool` | `true` | Whether to allow negative numbers. |
 | `value` | `num?` | `null` | Initial numeric value (constructor only). |
@@ -283,7 +284,9 @@ You can assign any finite Dart `num`. At magnitudes of `1e21` and above, the con
 
 ### Grouping
 
-The controller repeats one group size from the locale's ICU pattern, usually three digits. It can't mix two- and three-digit groups for lakh and crore amounts. For example, it displays `123,456,789` where you'd expect `12,34,56,789`.
+By default, integer and decimal controllers follow the locale's decimal grouping pattern. Currency controllers use its currency pattern, even when the symbol is hidden. In `en_IN`, the amount `123456789` displays as `12,34,56,789`. The stored `number` stays the same.
+
+**Upgrading from 2.2.0.** If your app relies on the previous display text or caret offsets, pass `useLocaleGrouping: false` to keep `123,456,789`. A custom `groupSeparator` changes the separator without changing group sizes. Use `groupSeparator: ''` to turn grouping off.
 
 ### Decimal fraction digits
 
