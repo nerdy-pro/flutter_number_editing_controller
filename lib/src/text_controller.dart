@@ -28,6 +28,26 @@ import 'package:number_editing_controller/src/parts.dart' show DigitCheck;
 /// amount.dispose();
 /// ```
 ///
+/// All three constructors follow the locale's grouping pattern by default.
+/// Set `useLocaleGrouping: false` to repeat the rightmost group size.
+/// Changing [groupSeparator] changes the symbol and keeps the group sizes.
+/// An empty separator disables grouping. Set it to `null` to restore the
+/// locale's separator.
+///
+/// ```dart
+/// final count = NumberEditingTextController.integer(
+///   locale: 'en_IN',
+///   value: 123456789,
+/// );
+/// assert(count.text == '12,34,56,789');
+/// count.groupSeparator = '__';
+/// assert(count.text == '12__34__56__789');
+/// count.groupSeparator = '';
+/// assert(count.text == '123456789');
+/// assert(count.number == 123456789);
+/// count.dispose();
+/// ```
+///
 /// When using a controller in a Flutter widget, create it once and dispose of
 /// it when the owning state is disposed. Assign [number] outside the build
 /// method because changes can notify listeners.
