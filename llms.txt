@@ -9,7 +9,20 @@
 - [API reference](https://pub.dev/documentation/number_editing_controller/latest/): Use `NumberEditingTextController.integer()` for counts, `.decimal()` for adjustable fraction limits or `.currency()` for money.
 - [Example app](https://github.com/nerdy-pro/flutter_number_editing_controller/tree/main/example/lib/variants): Use `NumberEditingTextController.currency(showCurrencySymbol: false)` with a fixed prefix or suffix. Use `CurrencyEditingController` to read the resolved symbol and its position. Both constructors show the symbol by default.
 
-Read `controller.number` as `num?`. Assign a number to update the field or assign `null` to clear it. Use `controller.text` for display. Set `locale` explicitly when matching an app locale. Use a single character for the decimal separator. Locale grouping defaults to `true` (`12,34,56,789` in `en_IN`). Pass `useLocaleGrouping: false` for the 2.2.0 grouping style (`123,456,789`) or `groupSeparator: ''` to disable grouping. Grouping accepts strings such as `'__'` and switches off when the same symbol marks fractions. Currency precision defaults to the locale pattern. Set `useCurrencyFractionDigits: true` to limit fractions by currency code (JPY 0, USD 2, KWD 3). Typing discards excess digits. Assignment rounds the display and preserves `number`.
+Read `controller.number` as `num?`. Assign a number to update the field or assign `null` to clear it. Use `controller.text` for display. Set `locale` explicitly when matching an app locale. Use a single character for the decimal separator. Currency precision defaults to the locale pattern. Set `useCurrencyFractionDigits: true` to limit fractions by currency code (JPY 0, USD 2, KWD 3). Typing discards excess digits. Assignment rounds the display and preserves `number`.
+
+## Locale grouping
+
+In this repository, `useLocaleGrouping` defaults to `true`. For `en_IN`,
+`NumberEditingTextController.integer(locale: 'en_IN', value: 123456789)`
+displays `12,34,56,789`. Pass `useLocaleGrouping: false` for the 2.2.0 style
+(`123,456,789`). Version 2.2.0 has no grouping flag. A custom `groupSeparator`
+keeps the group sizes. Use `''` to disable grouping. A matching decimal
+separator takes priority when fractions are enabled.
+
+Run `cd example && flutter run -d chrome` from the repository root. In Integer,
+tap Try 123456789 and toggle Locale grouping. The stored number stays the same.
+See the [grouping example](https://github.com/nerdy-pro/flutter_number_editing_controller#grouping).
 
 ## Reference
 

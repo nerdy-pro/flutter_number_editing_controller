@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/github/license/nerdy-pro/flutter_number_editing_controller)](https://github.com/nerdy-pro/flutter_number_editing_controller/blob/main/LICENSE)
 
 Use a Flutter `TextField` for currency input, locale-aware decimals, or whole
-numbers. As the user types, `NumberEditingTextController` adds thousands
+numbers. As the user types, `NumberEditingTextController` adds grouping
 separators and places the currency symbol according to the locale. For example,
 the field can show `$1,234.56` while `controller.number` returns `1234.56`.
 
@@ -266,6 +266,7 @@ The symbol stays in place while the user types. You can style it separately from
 | `fr` | Currency (EUR) | `1234.56` | `1 234,56 €` |
 | `ja` | Currency (JPY) | `1500` | `¥1,500` |
 | `ru` | Currency (RUB) | `500` | `500 ₽` |
+| `en_IN` | Integer | `123456789` | `12,34,56,789` |
 | `en` | Integer | `1234567` | `1,234,567` |
 | `de` | Integer | `1234567` | `1.234.567` |
 | `en` | Decimal (max 2) | `1234567.89` | `1,234,567.89` |
@@ -284,9 +285,38 @@ You can assign any finite Dart `num`. At magnitudes of `1e21` and above, the con
 
 ### Grouping
 
-By default, integer and decimal controllers follow the locale's decimal grouping pattern. Currency controllers use its currency pattern, even when the symbol is hidden. In `en_IN`, the amount `123456789` displays as `12,34,56,789`. The stored `number` stays the same.
+Integer and decimal controllers follow the locale's decimal pattern. Currency
+controllers use its currency pattern even when the symbol is hidden. These
+patterns can differ within one locale. For example, Marathi (`mr`) uses lakh
+and crore grouping for decimals and groups of three for currency.
 
-**Upgrading from 2.2.0.** If your app relies on the previous display text or caret offsets, pass `useLocaleGrouping: false` to keep `123,456,789`. A custom `groupSeparator` changes the separator without changing group sizes. Use `groupSeparator: ''` to turn grouping off.
+**Upgrading from 2.2.0.** Locale grouping is now on by default. In `en_IN`,
+`123456789` displays as `12,34,56,789`. If your app relies on the earlier text
+or caret offsets, pass `useLocaleGrouping: false` to keep `123,456,789`.
+The flag is set at construction. To switch modes, create a controller with
+the old controller's `number` as its `value`, as the Integer demo does.
+
+A custom separator changes the symbol and keeps the group sizes. An empty
+separator disables grouping. Run this example in a Flutter app using the
+repository version of the package (2.2.0 lacks this option).
+
+```dart
+import 'package:number_editing_controller/number_editing_controller.dart';
+
+void main() {
+  final count = NumberEditingTextController.integer(
+    locale: 'en_IN',
+    value: 123456789,
+  );
+  assert(count.text == '12,34,56,789');
+  count.groupSeparator = '__';
+  assert(count.text == '12__34__56__789');
+  count.groupSeparator = '';
+  assert(count.text == '123456789');
+  assert(count.number == 123456789);
+  count.dispose();
+}
+```
 
 ### Decimal fraction digits
 
@@ -329,3 +359,8 @@ If you need the original superclass while migrating, pin exactly `2.0.0`.
 ## Example app
 
 Try the [example app](https://github.com/nerdy-pro/flutter_number_editing_controller/tree/main/example) to switch locales and currencies, toggle negative input, or move the symbol outside the editable text.
+
+From the repository root, run `cd example && flutter run -d chrome`.
+Open **Integer**, leave **en_IN** selected and tap **Try 123456789**.
+Switch **Locale grouping** off and on to compare `123,456,789` and
+`12,34,56,789`. **Stored number** stays at `123456789`.

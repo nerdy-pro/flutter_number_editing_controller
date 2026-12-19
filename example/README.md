@@ -12,6 +12,16 @@ Try the same amount in the Currency, Integer and Decimal tabs. Switch to
 Prefix/Suffix to see how a fixed currency symbol works with editable digits.
 The controllers and fields for each tab live in `lib/variants/`.
 
+## Compare lakh and crore grouping
+
+Open **Integer** and tap **Try 123456789**. With **en_IN** selected,
+**Locale grouping** starts on and shows `12,34,56,789`. Turn it off to see
+`123,456,789`. The stored number stays at `123456789`. Switch to **de** to
+see `123.456.789` in either mode.
+
+Tap **Clear**, then paste `abc`. The text stays visible and **Stored number**
+shows `null`. Clear the field again to remove the text.
+
 ## Compare currency precision
 
 In **Currency**, tap **Try 12.6789** and turn on **Currency precision**.
