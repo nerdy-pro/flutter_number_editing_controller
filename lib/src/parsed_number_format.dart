@@ -489,11 +489,9 @@ class ParsedNumberFormat {
           continue;
         }
         if (grouping is WithGrouping) {
-          final symbol = grouping.groupingSymbol;
-          final length = grouping.groupSize;
           for (var i = 0; i < stringValue.length; i++) {
-            if (i != 0 && ((stringValue.length - i) % length) == 0) {
-              result.write(symbol);
+            if (i != 0 && grouping.isGroupBoundary(stringValue.length - i)) {
+              result.write(grouping.groupingSymbol);
             }
             result.write(stringValue[i]);
           }

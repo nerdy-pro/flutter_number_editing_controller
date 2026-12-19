@@ -16,6 +16,12 @@ class WithGrouping extends Grouping {
   WithGrouping(this.groupSize, this.groupingSymbol, {int? secondaryGroupSize})
       : secondaryGroupSize = secondaryGroupSize ?? groupSize;
 
+  /// Whether a gap between digits has a separator with [digitsToRight] digits
+  /// remaining. For `#,##,##0` the boundaries are at 3, 5, 7 and so on.
+  bool isGroupBoundary(int digitsToRight) =>
+      digitsToRight >= groupSize &&
+      (digitsToRight - groupSize) % secondaryGroupSize == 0;
+
   @override
   String toString() {
     return 'WithGrouping{groupSize: $groupSize, '

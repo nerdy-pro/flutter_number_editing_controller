@@ -152,7 +152,7 @@ class RealPart extends NumberFormatPart {
       final digitLength = hasMinusSign ? i - 1 : i;
       final digitStart = hasMinusSign ? 1 : 0;
       for (var j = 0; j < digitLength; j++) {
-        if (j != 0 && j % g.groupSize == 0) {
+        if (g.isGroupBoundary(j)) {
           v = v.replaced(
             TextRange.collapsed(position + digitStart + digitLength - j),
             g.groupingSymbol,
