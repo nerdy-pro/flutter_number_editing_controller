@@ -194,6 +194,13 @@ class ParsedNumberFormat {
 
   ParsedNumberFormat._(this.parts, this._allowNegative, [this._negative]);
 
+  /// The active separator after resolving locale defaults and collisions.
+  late final String? groupSeparator =
+      switch (parts.whereType<RealPart>().single.grouping) {
+    WithGrouping(:final groupingSymbol) => groupingSymbol,
+    _ => null,
+  };
+
   /// Resolves the currency symbol for the given parameters.
   static String resolvedSymbol({
     String? locale,
