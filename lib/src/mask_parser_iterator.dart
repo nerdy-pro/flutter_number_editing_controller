@@ -7,7 +7,7 @@ extension NumberFormatPartExt on String {
     required int minDecimalPart,
     required int maxDecimalPart,
     bool keepDecimalBoundary = false,
-    bool useLocaleGrouping = false,
+    bool useLocaleGrouping = true,
     required String currencySign,
     required String decimalSeparatorSign,
     required String groupSeparatorSign,

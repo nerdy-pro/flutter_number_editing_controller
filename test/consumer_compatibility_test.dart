@@ -47,7 +47,7 @@ void main() {
         allowNegative: false,
       );
       addTearDown(controller.dispose);
-      expect(controller.text, endsWith('123_456_789'));
+      expect(controller.text, endsWith('12_34_56_789'));
       expect(controller.number, 123456789);
     }
   });

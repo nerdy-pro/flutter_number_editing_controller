@@ -26,6 +26,7 @@ void main() {
       final field = NumberEditingTextController.integer(
         locale: 'en_IN',
         groupSeparator: separator,
+        useLocaleGrouping: false,
         value: 1234567,
       );
       addTearDown(field.dispose);

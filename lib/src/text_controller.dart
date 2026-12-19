@@ -57,6 +57,10 @@ abstract interface class NumberEditingTextController
   /// If the symbols match and fractions are enabled, grouping is disabled.
   /// [showCurrencySymbol] defaults to `true`. Set it to `false` to omit the
   /// symbol and its spacing when rendering the symbol outside the field.
+  ///
+  /// By default, the locale's currency pattern controls grouping even when
+  /// the symbol is hidden. Set [useLocaleGrouping] to `false` to repeat
+  /// the rightmost group size throughout the amount.
   factory NumberEditingTextController.currency({
     String? locale,
     String? currencyName,
@@ -67,6 +71,7 @@ abstract interface class NumberEditingTextController
     String? groupSeparator,
     bool allowNegative,
     bool useCurrencyFractionDigits,
+    bool useLocaleGrouping,
   }) = CurrencyEditingController;
 
   /// Creates a [DecimalEditingController] using the decimal pattern for [locale].
@@ -83,6 +88,10 @@ abstract interface class NumberEditingTextController
   ///
   /// [decimalSeparator] and [groupSeparator] default to the locale's symbols.
   /// If the symbols match and fractions are enabled, grouping is disabled.
+  ///
+  /// Grouping follows the locale's decimal pattern by default. For `en_IN`,
+  /// this displays `12,34,567.5`. Set [useLocaleGrouping] to `false` to
+  /// repeat the rightmost group size and display `1,234,567.5`.
   factory NumberEditingTextController.decimal({
     String? locale,
     int? minimalFractionDigits,
@@ -91,6 +100,7 @@ abstract interface class NumberEditingTextController
     String? decimalSeparator,
     String? groupSeparator,
     bool allowNegative,
+    bool useLocaleGrouping,
   }) = DecimalEditingController;
 
   /// Creates an [IntegerEditingController] using grouping for [locale].
@@ -98,11 +108,16 @@ abstract interface class NumberEditingTextController
   /// Set [groupSeparator] to `''` to disable grouping. Pass an integer for
   /// [value] because a fractional assignment displays only the whole part
   /// while [number] retains the assigned fraction.
+  ///
+  /// Grouping follows the locale's decimal pattern by default. For `en_IN`,
+  /// this displays `12,34,567`. Set [useLocaleGrouping] to `false` to
+  /// repeat the rightmost group size and display `1,234,567`.
   factory NumberEditingTextController.integer({
     String? locale,
     num? value,
     String? groupSeparator,
     bool allowNegative,
+    bool useLocaleGrouping,
   }) = IntegerEditingController;
 
   /// The requested locale, or `null` to use the current `intl` locale.
@@ -343,6 +358,7 @@ class CurrencyEditingController extends TextEditingController
   String? _decimalSeparator;
   bool _showCurrencySymbol;
   final bool _useCurrencyFractionDigits;
+  final bool _useLocaleGrouping;
 
   @override
   late ParsedNumberFormat _format;
@@ -363,8 +379,10 @@ class CurrencyEditingController extends TextEditingController
     bool allowNegative = true,
     bool showCurrencySymbol = true,
     bool useCurrencyFractionDigits = false,
+    bool useLocaleGrouping = true,
   })  : _currencyName = currencyName,
         _useCurrencyFractionDigits = useCurrencyFractionDigits,
+        _useLocaleGrouping = useLocaleGrouping,
         _currencySymbol = currencySymbol,
         _decimalSeparator = decimalSeparator,
         _showCurrencySymbol = showCurrencySymbol {
@@ -452,6 +470,7 @@ class CurrencyEditingController extends TextEditingController
         allowNegative: _allowNegative,
         showCurrencySymbol: _showCurrencySymbol,
         useCurrencyFractionDigits: _useCurrencyFractionDigits,
+        useLocaleGrouping: _useLocaleGrouping,
       );
 }
 
@@ -464,6 +483,7 @@ class DecimalEditingController extends TextEditingController
   int? _minimalFractionDigits;
   int? _maximumFractionDigits;
   String? _decimalSeparator;
+  final bool _useLocaleGrouping;
 
   @override
   late ParsedNumberFormat _format;
@@ -480,8 +500,10 @@ class DecimalEditingController extends TextEditingController
     String? decimalSeparator,
     String? groupSeparator,
     bool allowNegative = true,
+    bool useLocaleGrouping = true,
   })  : _minimalFractionDigits = minimalFractionDigits,
         _maximumFractionDigits = maximumFractionDigits,
+        _useLocaleGrouping = useLocaleGrouping,
         _decimalSeparator = decimalSeparator {
     _locale = locale;
     _groupSeparator = groupSeparator;
@@ -541,6 +563,7 @@ class DecimalEditingController extends TextEditingController
         locale: _locale,
         minimalFractionDigits: min,
         maximumFractionDigits: max,
+        useLocaleGrouping: _useLocaleGrouping,
         decimalSeparator: _decimalSeparator,
         groupSeparator: _groupSeparator,
         allowNegative: _allowNegative,
@@ -550,6 +573,8 @@ class DecimalEditingController extends TextEditingController
 /// A [NumberEditingTextController] that formats input as an integer.
 class IntegerEditingController extends TextEditingController
     with _NumberEditingMixin {
+  final bool _useLocaleGrouping;
+
   @override
   late ParsedNumberFormat _format;
 
@@ -559,7 +584,8 @@ class IntegerEditingController extends TextEditingController
     num? value,
     String? groupSeparator,
     bool allowNegative = true,
-  }) {
+    bool useLocaleGrouping = true,
+  }) : _useLocaleGrouping = useLocaleGrouping {
     _locale = locale;
     _groupSeparator = groupSeparator;
     _allowNegative = allowNegative;
@@ -570,6 +596,7 @@ class IntegerEditingController extends TextEditingController
   @override
   ParsedNumberFormat _buildFormat() => ParsedNumberFormat.integer(
         locale: _locale,
+        useLocaleGrouping: _useLocaleGrouping,
         groupSeparator: _groupSeparator,
         allowNegative: _allowNegative,
       );

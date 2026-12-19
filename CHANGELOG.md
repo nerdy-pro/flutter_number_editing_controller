@@ -1,3 +1,7 @@
+**Unreleased — breaking change to grouping**
+
+* All controllers now follow locale grouping by default. In `en_IN`, `123456789` displays as `12,34,56,789`. The stored amount is unchanged. If your app depends on the previous text or caret offsets, pass `useLocaleGrouping: false` to retain the grouping used in 2.2.0.
+
 ## 2.2.0
 
 * `NumberEditingTextController.currency` now accepts `showCurrencySymbol`. The default is `true`. Set it to `false` to hide the symbol and its spacing.
