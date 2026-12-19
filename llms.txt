@@ -4,7 +4,7 @@
 
 ## Integration
 
-- [Package and installation](https://pub.dev/packages/number_editing_controller): Run `flutter pub add number_editing_controller` and import `package:number_editing_controller/number_editing_controller.dart`.
+- [Package and installation](https://pub.dev/packages/number_editing_controller): Run `flutter pub add "number_editing_controller:^3.0.0"` and import `package:number_editing_controller/number_editing_controller.dart`.
 - [Quick start](https://github.com/nerdy-pro/flutter_number_editing_controller#quick-start): Keep one controller in widget state, pass it to `TextField(controller: controller)` and dispose it with the state.
 - [API reference](https://pub.dev/documentation/number_editing_controller/latest/): Use `NumberEditingTextController.integer()` for counts, `.decimal()` for adjustable fraction limits or `.currency()` for money.
 - [Example app](https://github.com/nerdy-pro/flutter_number_editing_controller/tree/main/example/lib/variants): Use `NumberEditingTextController.currency(showCurrencySymbol: false)` with a fixed prefix or suffix. Use `CurrencyEditingController` to read the resolved symbol and its position. Both constructors show the symbol by default.
@@ -13,7 +13,7 @@ Read `controller.number` as `num?`. Assign a number to update the field or assig
 
 ## Locale grouping
 
-In this repository, `useLocaleGrouping` defaults to `true`. For `en_IN`,
+In version 3.0.0, `useLocaleGrouping` defaults to `true`. For `en_IN`,
 `NumberEditingTextController.integer(locale: 'en_IN', value: 123456789)`
 displays `12,34,56,789`. Pass `useLocaleGrouping: false` for the 2.2.0 style
 (`123,456,789`). Version 2.2.0 has no grouping flag. A custom `groupSeparator`

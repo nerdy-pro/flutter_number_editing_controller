@@ -1,6 +1,13 @@
-**Unreleased — breaking change to grouping**
+## 3.0.0
+
+### Breaking change
 
 * All controllers now follow locale grouping by default. In `en_IN`, `123456789` displays as `12,34,56,789`. The stored amount is unchanged. If your app depends on the previous text or caret offsets, pass `useLocaleGrouping: false` to retain the grouping used in 2.2.0.
+
+### Fixes and examples
+
+* Deleting a group now preserves the surrounding digits. For example, deleting `234` from `1,234,567` leaves `1,567`. Backspace moves across a grouping separator without changing the amount.
+* The example app lets you compare lakh and crore grouping with groups of three in the Integer tab. The Currency tab shows how currency precision affects assigned and typed amounts.
 
 ## 2.2.0
 
