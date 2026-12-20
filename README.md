@@ -8,7 +8,7 @@ numbers. As the user types, `NumberEditingTextController` adds grouping
 separators and places the currency symbol according to the locale. For example,
 the field can show `$1,234.56` while `controller.number` returns `1234.56`.
 
-[Flutter Number Editing Controller on Nerdy Pro](https://nerdy.pro/open-source/flutter-number-editing-controller) · [API reference](https://pub.dev/documentation/number_editing_controller/latest/) · [Integration guide for agents](llms.txt)
+[Try the browser playground](https://nerdy-pro.github.io/flutter_number_editing_controller/) · [Nerdy Pro project page](https://nerdy.pro/open-source/flutter-number-editing-controller) · [API reference](https://pub.dev/documentation/number_editing_controller/latest/) · [Integration guide for agents](llms.txt)
 
 ## Installation
 

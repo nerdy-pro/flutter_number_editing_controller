@@ -12,6 +12,19 @@ Try the same amount in the Currency, Integer and Decimal tabs. Switch to
 Prefix/Suffix to see how a fixed currency symbol works with editable digits.
 The controllers and fields for each tab live in `lib/variants/`.
 
+## Browser playground
+
+Run `flutter run -d chrome --dart-define=PLAYGROUND=true` from `example/`
+to open the Integer tab with `123456789` already entered. Toggle
+**Locale grouping** to compare the display while the stored number stays
+the same.
+
+The [hosted playground](https://nerdy-pro.github.io/flutter_number_editing_controller/)
+uses the `Playground` workflow. For the first deployment, set **Settings →
+Pages → Build and deployment → Source** to **GitHub Actions**. The workflow
+deploys from `main` after a push and can also be run manually from `main`.
+Pull requests build the web app without deploying it.
+
 ## Compare lakh and crore grouping
 
 Open **Integer** and tap **Try 123456789**. With **en_IN** selected,

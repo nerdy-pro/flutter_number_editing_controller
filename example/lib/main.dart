@@ -5,11 +5,13 @@ import 'package:number_editing_controller_example/variants/external_symbol_input
 import 'package:number_editing_controller_example/variants/integer_input.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const MyApp(playground: bool.fromEnvironment('PLAYGROUND')));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.playground = false});
+
+  final bool playground;
 
   @override
   Widget build(BuildContext context) {
@@ -19,18 +21,21 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const HomePage(),
+      home: HomePage(playground: playground),
     );
   }
 }
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, required this.playground});
+
+  final bool playground;
 
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 4,
+      initialIndex: playground ? 1 : 0,
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.inversePrimary,
@@ -44,12 +49,14 @@ class HomePage extends StatelessWidget {
             ],
           ),
         ),
-        body: const TabBarView(
+        body: TabBarView(
           children: [
-            CurrencyInput(),
-            IntegerInput(),
-            DecimalInput(),
-            ExternalSymbolInput(),
+            const CurrencyInput(),
+            IntegerInput(
+              initialValue: playground ? IntegerInput.sampleAmount : null,
+            ),
+            const DecimalInput(),
+            const ExternalSymbolInput(),
           ],
         ),
       ),
