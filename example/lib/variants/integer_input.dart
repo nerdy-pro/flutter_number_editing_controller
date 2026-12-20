@@ -3,7 +3,11 @@ import 'package:number_editing_controller_example/amount_card.dart';
 import 'package:number_editing_controller_example/material.dart';
 
 class IntegerInput extends StatefulWidget {
-  const IntegerInput({super.key});
+  const IntegerInput({super.key, this.initialValue});
+
+  static const sampleAmount = 123456789;
+
+  final int? initialValue;
 
   @override
   State<IntegerInput> createState() => _IntegerInputState();
@@ -11,8 +15,11 @@ class IntegerInput extends StatefulWidget {
 
 class _IntegerInputState extends State<IntegerInput> {
   bool _useLocaleGrouping = true;
-  NumberEditingTextController _controller =
-      NumberEditingTextController.integer(locale: 'en_IN');
+  late NumberEditingTextController _controller =
+      NumberEditingTextController.integer(
+    locale: 'en_IN',
+    value: widget.initialValue,
+  );
 
   void _setGrouping(bool enabled) {
     final previous = _controller;
@@ -105,8 +112,9 @@ class _IntegerInputState extends State<IntegerInput> {
               spacing: 12,
               children: [
                 FilledButton.tonal(
-                  onPressed: () => _controller.number = 123456789,
-                  child: const Text('Try 123456789'),
+                  onPressed: () =>
+                      _controller.number = IntegerInput.sampleAmount,
+                  child: const Text('Try ${IntegerInput.sampleAmount}'),
                 ),
                 TextButton(
                   onPressed: _controller.clear,
