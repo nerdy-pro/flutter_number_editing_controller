@@ -49,4 +49,4 @@ jobs:
     steps:
       - name: Deploy the playground
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
